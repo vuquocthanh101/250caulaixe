@@ -1,0 +1,1215 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sát hạch Lái xe A1 - 250 Câu (Chuẩn 2025)</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #e9ecef; display: flex; justify-content: center; padding: 20px; margin: 0; min-height: 100vh; align-items: flex-start; }
+        .quiz-container { background: white; width: 100%; max-width: 700px; padding: 25px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); margin-top: 20px; }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #dee2e6; padding-bottom: 15px; margin-bottom: 25px; }
+        .progress { font-weight: bold; color: #007bff; font-size: 20px; }
+        .critical-badge { background: #dc3545; color: white; padding: 6px 12px; border-radius: 6px; font-weight: bold; font-size: 14px; display: none; text-transform: uppercase; animation: blink 1.5s infinite; }
+        @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
+        .question { font-size: 19px; font-weight: 600; margin-bottom: 20px; line-height: 1.5; color: #343a40; }
+        .image-container { text-align: center; margin-bottom: 20px; }
+        .image-container img { max-width: 100%; max-height: 250px; border-radius: 8px; border: 1px solid #ccc; }
+        .options { display: flex; flex-direction: column; gap: 12px; }
+        .btn-opt { padding: 16px; border: 2px solid #ced4da; border-radius: 8px; background: #f8f9fa; cursor: pointer; text-align: left; font-size: 17px; transition: 0.2s; color: #495057; }
+        .btn-opt:hover:not(:disabled) { background: #e2e6ea; border-color: #adb5bd; }
+        .btn-opt.correct { background: #28a745 !important; color: white !important; border-color: #28a745 !important; font-weight: bold; }
+        .btn-opt.wrong { background: #dc3545 !important; color: white !important; border-color: #dc3545 !important; font-weight: bold; }
+        .btn-opt:disabled { cursor: not-allowed; }
+        .next-btn { margin-top: 25px; width: 100%; padding: 16px; background: #007bff; color: white; border: none; border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer; display: none; box-shadow: 0 4px 6px rgba(0,123,255,0.2); }
+        .next-btn:hover { background: #0056b3; }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div class="header">
+        <div id="progress" class="progress">Đang tải...</div>
+        <div id="critical-badge" class="critical-badge">⚠️ CÂU ĐIỂM LIỆT</div>
+    </div>
+    <div id="question" class="question"></div>
+    <div id="image-container" class="image-container"></div>
+    <div id="options" class="options"></div>
+    <button id="next-btn" class="next-btn" onclick="nextQuestion()">Chuyển Sang Câu Tiếp Theo ➜</button>
+</div>
+
+<script>
+// BẠN HÃY PASTE TOÀN BỘ 250 CÂU HỎI VÀO GIỮA 2 DẤU ` NÀY NHÉ:
+const rawData = `Câu 1. Phần của đường bộ được sử dụng cho phương tiện giao thông đường bộ đi lại là gì?
+1. Phần mặt đường và lề đường.
+2. Phần đường xe chạy.
+3. Phần đường xe cơ giới.
+Câu 2. Làn đường là gì?
+1. Là một phần của phần đường xe chạy được chia theo chiều dọc của đường, sử dụng cho xe chạy.
+2. Là một phần của phần đường xe chạy được chia theo chiều dọc của đường, có đủ chiều rộng cho xe chay an toàn.
+3. Là đường cho xe ô tô chạy, dừng, đỗ an toàn.
+Câu 3. Khổ giới hạn của đường bộ được hiểu như thế nào là đúng?
+1. Khổ giới han của đường bộ là khoảng trống có kích thước giới han về chiều rộng, chiều cao của đường bộ để các xe, bao gồm cả hàng hoá xếp trên xe đi qua được an toàn và được xác định theo quy chuẩn, tiêu chuẩn kỹ thuật của đường bộ.
+2. Là khoảng trống có kích thước giới hạn về chiều rộng của đường, cầu, bến phà, hẩm trên đường b ộ để các xe kể cả hàng hóa xếp trên xe đi qua được an toàn.
+3. Là khoảng trống có kích thước giới hạn về chiều cao của cầu, bến phà, hầm trên đường bộ để các xe đi qua được an toàn.
+Câu 4. Dải phân cách được lắp đặt để làm gì?
+1. Để phân chia các làn đường dành cho xe cơ giới và xe thô sơ trên đường cao tốc.
+2. Để phân chia phần đường xe chạy thành hai chiều riêng biệt hoặc để phân chia phần đường dành cho xe cơ giới và xe thô sơ hoặc của nhiều loại xe khác nhau trên cùng một chiều đường.
+3. Để phân tách phần đường xe chạy và hành lang an toàn giao thông.
+Câu 5. Vạch kẻ đường là gì?
+1. Là báo hiệu đường bộ để hỗ trợ cảnh báo nguy hiểm cho người tham gia giao thông đường bộ.
+2. Là vạch chỉ sự phân chia làn đường, vị trí hoặc hướng đi, vị trí dừng lại.
+3. Là báo hiệu cho người tham gia giao thông đường bộ về các thông tin của đường bộ.
+4. Cả ba ý trên.
+Câu 6. Người điều khiển phương tiện tham gia giao thông đường bộ được hiểu như thế nào là đúng?
+1. Là người điều khiển xe cơ giới, người điều khiển xe thô sơ, người điều khiển xe máy chuyên dùng.
+2. Là người được giao nhiệm vụ hướng dẫn giao thông trên đường bộ.
+3. Cả hai ý trên.
+Câu 7. Người lái xe được hiểu như thế nào là đúng?
+1. Là người điều khiển xe cơ giới.
+2. Là người điều khiển xe thô sơ.
+3. Là người điều khiển xe máy chuyên dùng.
+Câu 8. Trong nhóm các phương tiện giao thông đường bộ dưới đây, nhóm phương tiện nào là xe cơ giới?
+1. Xe ô tô; máy kéo; xe mô tô hai bánh; xe mô tô ba bánh; xe gắn máy; xe cơ giới dùng cho người khuyết tật và xe máy chuyên dùng; xe đạp, xe đạp máy, xe đạp điện.
+2. Xe ô tô; rơ moóc được kéo bởi xe ô tô; sơ mi rơ moóc được kéo bởi ô tô đầu kéo; xe chở người bốn bánh có gắn động cơ; xe chở hàng bốn bánh có gắn động cơ; xe mô tô, xe gắn máy và các loại xe tương tự.
+Câu 9. Trong nhóm các phương tiện giao thông đường bộ dưới đây, nhóm phương tiện nào là xe thô sơ?
+1. Xe đạp, xe đạp máy, xe đạp điện; xe xích lô; xe lăn dùng cho người khuyết tật; xe vật nuôi kéo và các loai xe tương tư.
+2. Xe đạp (kể cả xe đạp máy, xe đạp điện), xe gắn máy, xe cơ giới dùng cho người khuyết tật và xe máy chuyên dùng.
+3. Xe ô tô, máy kéo, rơ moóc hoặc sơ mi rơ moóc được kéo bởi xe ô tô, máy kéo.
+Câu 10. Phương tiện giao thông đường bộ gồm những loại nào?
+1. Phương tiện giao thông cơ giới đường bộ.
+2. Phương tiện giao thông thô sơ đường bộ, xe máy chuyên dùng và các loại xe tương tự.
+3. Cả hai ý trên.
+Câu 11. Người tham gia giao thông đường bộ gồm những đối tượng nào?
+1. Người điều khiển, người được chở trên phương tiện tham gia giao thông đường bộ.
+2. Người điều khiển, dẫn dắt vật nuôi trên đường bộ; người đi bộ trên đường bộ.
+3. Cả hai ý trên.
+Câu 12. Người điều khiển phương tiện tham gia giao thông đường bộ gồm những đối tượng nào dưới đây?
+1. Người điều khiển xe cơ giới, người điều khiển xe thô sơ.
+2. Người điều khiển xe máy chuyên dùng.
+3. Cả hai ý trên.
+Câu 13. Người điều khiển giao thông đường bộ được hiểu như thế nào là đúng?
+1. Là người điều khiển phương tiện tham gia giao thông đường bộ.
+2. Là Cảnh sát giao thông và người được giao nhiệm vụ hướng dẫn giao thông trên đường bộ.
+3. Là người tham gia giao thông đường bộ.
+Câu 14. Hành vi nào dưới đây bị nghiêm cấm?
+1. Sử dụng xe đạp đi trên các tuyến quốc lộ.
+2. Rải vật sắc nhọn, đổ chất gây trơn trượt trên đường bộ.
+3. Cả hai ý trên.
+Câu 15. Hành vi đưa xe cơ giới, xe máy chuyên dùng tham gia giao thông đường bộ nào dưới đây bị cấm?
+1. Không có chứng nhận kiểm định an toàn kỹ thuật và bảo vệ môi trường.
+2. Hết niên hạn sử dụng.
+3. Cả hai ý trên.
+Câu 16. Tổ chức đua xe được phép thực hiện khi nào?
+1. Trên đường phố không có người qua lại.
+2. Được người dân ủng hộ.
+3. Được cơ quan có thẩm quyền cấp phép.
+Câu 17. Hành vi đua xe trái phép bị xử lý như thế nào?
+1. Chỉ bị nhắc nhở.
+2. Tùy theo mức độ của hành vi vi phạm có thể bị xử lý hành chính hoặc xử lý hình sự.
+Câu 18. Người điều khiển phương tiện tham gia giao thông đường bộ mà trong máu hoặc hơi thở có nồng độ cồn có bị nghiêm cấm không?
+1. Bị nghiêm cấm.
+2. Không bị nghiêm cấm.
+3. Không bị nghiêm cấm, nếu nồng độ cồn trong máu ở mức nhẹ, có thể điều khiển phương tiện tham gia giao thông.
+Câu 19. Theo Luật Phòng chống tác hại của rượu, bia, đối tượng nào dưới đây bị cấm sử dụng rượu, bia khi tham gia giao thông?
+1. Người điều khiển xe ô tô, xe mô tô, xe đạp, xe gắn máy.
+2. Người được chở trên xe cơ giới.
+3. Cả hai ý trên.
+Câu 20. Hành vi giao xe ô tô, mô tô cho người nào sau đây tham gia giao thông đường bộ bị nghiêm cấm?
+1. Người chưa đủ tuổi theo quy định.
+2. Người không có giấy phép lái xe.
+3. Người có giấy phép lái xe nhưng đã bị trừ hết 12 điểm.
+4. Cả ba ý trên.
+Câu 21. Hành vi nào sau đây bị nghiêm cấm?
+1. Điều khiển xe cơ giới lạng lách, đánh võng, rú ga liên tục khi tham gia giao thông trên đường.
+2. Xúc phạm, đe dọa, cản trở, chống đối hoặc không chấp hành hiệu lệnh, hướng dẫn, yêu cầu kiểm tra, kiểm soát của người thi hành công vụ về bảo đảm trật tự, an toàn giao thông đường bộ.
+3. Cả hai ý trên.
+Câu 22. Các hành vi nào sau đây bị cấm đối với phương tiện tham gia giao thông đường bộ?
+1. Cải tạo xe ô tô loại khác thành xe ô tô chở người phục vụ mục đích quốc phòng, an ninh.
+2. Cải tạo trái phép; cố ý can thiệp làm sai lệch chỉ số trên đồng hồ báo quãng đường đã chạy của xe ô tô; cắt, hàn, tẩy xóa, đục sửa, đóng lại trái phép số khung, số động cơ của xe cơ giới, xe máy chuyên dùng.
+Câu 23. Hành vi nào sau đây bị cấm?
+1. Lắp đặt, sử dụng thiết bị âm thanh, ánh sáng trên xe cơ giới, xe máy chuyên dùng gây mất trật tự, an toàn giao thông đường bộ.
+2. Cản trở người, phương tiện tham gia giao thông trên đường bộ; ném gạch, đất, đá, cát hoặc vật thể khác vào người, phương tiện đang tham gia giao thông trên đường bộ.
+3. Cả hai ý trên.
+Câu 24. Việc sản xuất, sử dụng, mua, bán trái phép biển số xe có bị nghiêm cấm hay không?
+1. Không bị nghiêm cấm.
+2. Bi nghiêm cấm.
+3. Bị nghiêm cấm tuỳ trường hợp.
+Câu 25. Khi điều khiển phương tiện tham gia giao thông, những hành vi nào dưới đây bị nghiêm cấm?
+1. Thay đổi tốc độ của xe nhiều lần.
+2. Điều khiển phương tiện sau 23 giờ trong ngày.
+3. Lạng lách, đánh võng, rú ga liên tục.
+Câu 26. Có bao nhiêu nhóm biển báo hiệu đường bộ?
+1. Ba nhóm: Biển báo cấm, biển báo nguy hiểm và biển hiệu lệnh.
+2. Bốn nhóm: Biển báo cấm, biển báo nguy hiểm, biển hiệu lệnh và biển phụ.
+3. Năm nhóm: Biển báo cấm, biển báo nguy hiểm, biển hiệu lệnh, biển chỉ dẫn, biển phu.
+Câu 27. Tại nơi có vạch kẻ đường hoặc tại nơi mà người đi bộ, xe lăn của người khuyết tật đang qua đường, người điều khiển phương tiện tham gia giao thông phải thực hiện như thế nào?
+1. Giảm tốc độ và nhường đường cho người đi bộ, xe lăn của người khuyết tật qua đường đảm bảo an toàn.
+2. Quan sát, giảm tốc độ hoặc dừng lại để bảo đảm an toàn cho người đi bộ, xe lăn của người khuyết tật qua đường.
+3. Quan sát, tăng tốc độ và điều khiển phương tiện nhanh chóng đi qua.
+Câu 28. Người điều khiển xe mô tô phải phải quan sát, giảm tốc độ hoặc dùng lại để bảo đảm an toàn trong các trường hợp nào dưới đây?
+1. Đường hẹp, đường vòng, đường quanh co, đường đèo, dốc.
+2. Nơi cầu, cống hẹp, đập tràn, đường ngầm, hầm chui, hầm đường bộ.
+3. Trời mưa, gió, sương, khói, bụi, mặt đường trơn trượt, lầy lội, có nhiều đất đá, vật liệu rơi vãi ảnh hưởng đến an toàn giao thông đường bộ.
+4. Cả ba ý trên.
+Câu 29. Khi gặp hiệu lệnh điều khiển của Cảnh sát giao thông như hình dưới đây thì người tham gia giao thông đường bộ phải đi như thế nào là đúng quy tắc giao thông?
+1. Người tham gia giao thông đường bộ ở các hướng phải dừng lại.
+2. Người tham gia giao thông đường bộ ở các hướng được đi theo chiều gậy chỉ của Cảnh sát giao thông.
+3. Người tham gia giao thông đường bộ ở phía trước và phía sau người điều khiển được đi tất cả các hướng; người tham gia giao thông đường bộ ở phía bên phải và phía bên trái người điều khiên phải dừng lại.
+4. Người tham gia giao thông đường bộ ở phía trước và phía sau người điều khiển phải dừng lại; người tham gia giao thông đường bộ ở phía bên phải và phía bên trái người điều khiển được đi tất cả các hướng.
+Câu 30. Khi gặp hiệu lệnh điều khiển của Cảnh sát giao thông như hình dưới đây thì người tham gia giao thông đường bộ phải đi như thế nào là đúng quy tắc giao thông?
+1. Người tham gia giao thông đường bộ ở phía sau Cảnh sát giao thông được đi, các hướng khác phải dừng lại.
+2. Người tham gia giao thông đường bộ được rẽ phải theo chiều mũi tên màu xanh ở bục Cảnh sát giao thông.
+3. Người tham gia giao thông đường bộ ở tất cả các hướng phải dừng lại, trừ các xe đã ở trong khu vực giao nhau.
+4. Người tham gia giao thông đường bộ ở phía trước Cảnh sát giao thông phải dừng lại, các hướng khác được đi.
+Câu 31. Khi hiệu lệnh của người điều khiển giao thông trái với tín hiệu đèn giao thông hoặc biển báo hiệu đường bộ thì người tham gia giao thông đường bộ phải chấp hành báo hiệu đường bộ nào dưới đây?
+1. Theo hiệu lệnh của người điều khiển giao thông.
+2. Theo tín hiệu đèn giao thông.
+3. Theo biển báo hiệu đường bộ.
+Câu 32. Khi ở một vị trí vừa có biển báo hiệu đặt cố định vừa có biển báo hiệu tạm thời mà hai biển có ý nghĩa khác nhau, người tham gia giao thông đường bộ phải chấp hành hiệu lệnh của biển báo hiệu nào?
+1. Biển báo hiệu đặt cố định.
+2. Biển báo hiệu tam thời.
+3. Theo quyết định của người tham gia giao thông nhưng phải bảo đảm an toàn.
+Câu 33. Tại nơi đường giao nhau, khi đèn điều khiển giao thông có tín hiệu màu vàng, người điều khiển phương tiện tham gia giao thông phải chấp hành như thế nào là đúng quy tắc giao thông?
+1. Dừng lại trước vạch dừng; trường hợp đang đi trên vạch dừng hoặc đã đi qua vạch dừng mà tín hiệu đèn màu vàng thì được đi tiếp; trường hợp tín hiệu đèn màu vàng nhấp nháy, người điều khiển phương tiện tham gia giao thông đường bộ được đi nhưng phải quan sát, giảm tốc độ hoặc dừng lại nhường đường cho người đi bộ, xe lăn của người khuyết tật qua đường hoặc các phương tiện khác.
+2. Tăng tốc độ nhanh chóng vượt qua nút giao.
+3. Quan sát, giảm tốc độ, từ từ vượt qua nút giao.
+Câu 34. Người lái xe trên đường cần chấp hành quy định về tốc độ tối đa như thế nào?
+1. Chỉ lớn hơn tốc độ tối đa cho phép khi đường vắng.
+2. Chỉ lớn hơn tốc độ tối đa cho phép khi vào ban đêm.
+3. Không vượt quá tốc độ tối đa cho phép.
+Câu 35. Phương tiện tham gia giao thông đường bộ di chuyển với tốc độ thấp hơn phải đi như thế nào?
+1. Đi về bên trái theo chiều đi của mình.
+2. Đi về bên phải theo chiều đi của mình.
+3. Đi ở bất cứ bên nào nhưng phải bấm đèn cảnh báo nguy hiểm để báo hiệu cho các phương tiện khác.
+Câu 36. Trên một chiều đường có vạch kẻ phân làn đường, người lái xe cơ giới, xe máy chuyên dùng phải điều khiển xe đi trên làn đường nào?
+1. Đi trên làn đường bên phải trong cùng.
+2. Đi trên làn đường bên trái.
+3. Đi ở bất cứ làn nào nhưng phải bảo đảm tốc độ cho phép.
+Câu 37. Người lái xe phải giảm tốc độ, có tín hiệu rẽ phải và đi sát về bên phải của phần đường xe chạy trong các trường hợp nào dưới đây?
+1. Khi xe chạy phía trước có tín hiệu vượt xe khác.
+2. Khi phía trước có xe chạy ngược chiều.
+3. Khi xe sau xin vượt nếu đủ điều kiện an toàn.
+4. Khi xe sau có tín hiệu vượt bên phải.
+Câu 38. Vượt xe là gì?
+1. Là tình huống giao thông trên đường mà mỗi chiều đường xe chạy chỉ có một làn đường dành cho xe cơ giới, xe đi phía sau di chuyển sang bên trái để di chuyển lên trước xe phía trước.
+2. Là tình huống giao thông trên đường có từ hai làn đường dành cho xe cơ giới cùng chiều trở lên được phân biệt bằng vạch kẻ đường, xe đi phía sau di chuyển lên trước xe phía trước theo quy tắc sử dụng làn đường.
+Câu 39. Người lái xe được phép vượt xe trên cầu hẹp có một làn đường, đường cong có tầm nhìn bị hạn chế hay không?
+1. Được phép vượt khi đường vắng.
+2. Không được phép vượt.
+3. Được phép vượt khi có việc gấp.
+Câu 40. Muốn vượt xe phía trước, người lái xe mô tô phải có tín hiệu như thế nào dưới đây để bảo đảm an toàn?
+1. Bấm còi liên tục để xe phía trước biết xe mình xin vượt.
+2. Rú ga liên tục để xe phía trước biết xe mình xin vượt.
+3. Báo hiệu nhấp nháy bằng đèn chiếu sáng phía trước hoặc còi.
+Câu 41. Khi lái xe trong khu đông dân cư, khu vực cơ sở khám bệnh, chữa bệnh trừ các khu vực có biển cấm sử dụng còi, người lái xe được sử dụng còi trong thời gian nào?
+1. Từ 22 giờ ngày hôm trước đến 05 giờ ngày hôm sau.
+2. Từ 05 giờ đến 22 giờ.
+3. Từ 23 giờ ngày hôm trước đến 05 giờ sáng hôm sau.
+Câu 42. Người lái xe sử dụng đèn như thế nào khi đi trên các đoạn đường qua khu đông dân cư có hệ thống chiếu sáng đang hoạt động?
+1. Chỉ bật đèn chiếu xa (đèn pha).
+2. Bật đèn chiếu xa (đèn pha) khi đường vắng, bật đèn chiếu gần (đèn cốt) khi có xe đi ngược chiều.
+3. Chỉ bật đèn chiếu gần (đèn cốt).
+Câu 43. Khi điều khiển phương tiện tham gia giao thông, hành vi nào sau đây bị cấm?
+1. Dùng tay cầm và sử dụng điện thoại hoặc thiết bị điện tử khác.
+2. Chỉ được chở người trên thùng xe ô tô chở hàng trong trường hợp chở người đi làm nhiệm vụ cứu nạn, cứu hộ, phòng, chống thiên tai, dịch bệnh hoặc thực hiện nhiệm vụ khẩn cấp.
+Câu 44. Người lái xe không được vượt xe khác khi gặp trường hợp nào dưới đây?
+1. Trên cầu hẹp có một làn đường; nơi đường giao nhau, đường bộ giao nhau cùng mức với đường sắt; khi gặp xe ưu tiên.
+2. Trên cầu có từ 02 làn xe trở lên.
+3. Trên đường có 02 làn đường được phân chia làn bằng vạch kẻ nét đứt.
+Câu 45. Nơi nào cấm quay đầu xe?
+1. Ở phần đường dành cho người đi bộ qua đường, trên cầu, đầu cầu, gầm cầu vượt, ngầm.
+2. Tại nơi đường bộ giao nhau cùng mức với đường sắt, đường hẹp, đường dốc, đoạn đường cong tầm nhìn bị che khuất, trên đường cao tốc, trong hầm đường bộ, trên đường một chiều.
+3. Cả hai ý trên.
+Câu 46. Trước khi cho xe chuyển hướng, người lái xe phải làm gì để bảo đảm an toàn giao thông?
+1. Phải quan sát, bảo đảm khoảng cách an toàn với xe phía sau.
+2. Giảm tốc độ và có tín hiệu báo hướng rẽ.
+3. Chuyển dần sang làn gần nhất với hướng rẽ. Khi bảo đảm an toàn, không gây trở ngại cho người và phương tiện khác mới được chuyển hướng.
+4. Cả ba ý trên.
+Câu 47. Khi chuyển làn đường, người lái xe phải bật đèn tín hiệu báo rẽ như thế nào là đúng quy tắc giao thông?
+1. Khi bắt đầu chuyển làn đường.
+2. Trước khi thay đổi làn đường.
+3. Sau khi thay đổi làn đường.
+Câu 48. Người điều khiển phương tiện tham gia giao thông không được dừng xe, đỗ xe ở những vị trí nào sau đây?
+1. Trên miệng cống thoát nước, miệng hầm của đường điện thoại, điện cao thế, chỗ dành riêng cho xe chữa cháy lấy nước.
+2. Trong phạm vi an toàn của đường sắt.
+3. Cả hai ý trên.
+Câu 49. Người điều khiển xe mô tô hai bánh, xe mô tô ba bánh, xe gắn máy có được phép sử dụng xe để kéo hoặc đẩy các phương tiện khác khi tham gia giao thông không?
+1. Được phép.
+2. Nếu phương tiện được kéo, đẩy có khối lượng nhỏ hơn phương tiện của mình.
+3. Tùy trường hợp.
+4. Không được phép.
+Câu 50. Khi điều khiển xe mô tô hai bánh, xe mô tô ba bánh, xe gắn máy, những hành vi nào sau đây không được phép?
+1. Buông cả hai tay; đứng, nằm trên xe điều khiển xe; sử dụng chân chống hoặc vật khác quệt xuống đường khi xe đang chạy.
+2. Chở tối đa hai người phía sau khi chở người bệnh đi cấp cứu, áp giải người có hành vi vi phạm pháp luật, trẻ em dưới 12 tuổi và người già yếu hoặc người khuyết tật.
+Câu 51. Khi điều khiển xe mô tô hai bánh, xe mô tô ba bánh, xe gắn máy, những hành vi nào sau đây không được phép?
+1. Buông cả hai tay; sử dụng xe để kéo, đẩy xe khác, vật khác; sử dụng chân chống hoặc vật khác quệt xuống đường khi xe đang chạy.
+2. Sử dụng xe để chở người hoặc hàng hóa; để chân chạm xuống đất khi khởi hành.
+3. Đội mũ bảo hiểm; chạy xe đúng tốc độ quy định và chấp hành đúng quy tắc giao thông đường bộ.
+4. Chở người ngồi sau dưới 16 tuổi.
+Câu 52. Người được chở trên xe mô tô hai bánh, xe mô tô ba bánh, xe gắn máy khi tham gia giao thông đường bộ không được thực hiện hành vi nào sau đây?
+1. Mang, vác vật cồng kềnh.
+2. Bám, kéo hoặc đẩy các phương tiện khác.
+3. Dùng tay cầm điện thoại hoặc các thiết bị điện tử khác.
+4. Ý 1 và ý 2.
+Câu 53. Người được chở trên xe mô tô hai bánh, xe mô tô ba bánh, xe gắn máy khi tham gia giao thông đường bộ có được bám, kéo hoặc đẩy các phương tiện khác không?
+1. Được phép.
+2. Được bám trong trường hợp phương tiện của mình bị hỏng.
+3. Được kéo, đẩy trong trường hợp phương tiện khác bị hỏng.
+4. Không được phép.
+Câu 54. Người lái xe, người được chở trên xe mô tô hai bánh, xe mô tô ba bánh, xe gắn máy phải thực hiện quy định nào dưới đây?
+1. Đội mũ bảo hiểm theo đúng quy chuẩn kỹ thuật quốc gia và cài quai đúng quy cách.
+2. Người lái xe phải đội mũ bảo hiểm, người được chở trên xe không nhất thiết phải đội mũ bảo hiểm.
+3. Phải đội mũ bảo hiểm nhưng không nhất thiết phải cài quai.
+Câu 55. Người lái xe mô tô hai bánh, xe gắn máy được phép chở tối đa hai người trong những trường hợp nào?
+1. Chở người bệnh đi cấp cứu; áp giải người có hành vi vi phạm pháp luật; trẻ em dưới 12 tuổi; người già yếu hoặc người khuyết tật.
+2. Người đã uống rượu, bia; người trong cơ thể có chất ma tuý.
+3. Cả hai ý trên.
+Câu 56. Người lái xe mô tô hai bánh, xe mô tô ba bánh, xe gắn máy không được thực hiện các hành vi nào dưới đây?
+1. Đi xe dàn hàng ngang; buông cả hai tay.
+2. Sử dụng xe để kéo, đẩy xe khác, vật khác, dẫn dắt vật nuôi, mang, vác và chở vật cồng kềnh; chở người đứng trên xe, giá đèo hàng hoặc ngồi trên tay lái; xếp hàng hóa trên xe quá giới hạn quy định.
+3. Ngồi về một bên điều khiển xe; đứng, nằm trên xe điều khiển xe; thay người lái xe khi xe đang chạy; quay người về phía sau để điều khiển xe hoặc bịt mắt điều khiển xe; sử dụng chân chống hoặc vật khác quệt xuống đường khi xe đang chạy.
+4. Cả ba ý trên.
+Câu 57. Người lái xe mô tô hai bánh, xe mô tô ba bánh, xe gắn máy không được thực hiện các hành vi nào sau đây?
+1. Đi xe dàn hàng ngang; đi xe vào phần đường dành cho người đi bộ và phương tiện khác.
+2. Sử dụng ô, thiết bị âm thanh, trừ thiết bị trợ thính.
+3. Cả hai ý trên.
+Câu 58. Người lái xe mô tô hai bánh, xe mô tô ba bánh, xe gắn máy không được thực hiện hành vi nào sau đây?
+1. Đi trên phần đường, làn đường quy định, chấp hành hiệu lệnh của người điều khiển giao thông, đèn tín hiệu giao thông.
+2. Đi xe dàn hàng ngang, đi xe vào phần đường dành cho người đi bộ.
+3. Cả hai ý trên.
+Câu 59. Người được chở trên xe mô tô hai bánh, xe mô tô ba bánh, xe gắn máy khi tham gia giao thông đường bộ có được sử dụng ô khi trời mưa hay không?
+1. Được sử dụng.
+2. Chỉ người ngồi sau được sử dụng.
+3. Không được sử dụng.
+4. Được sử dụng nếu không có áo mưa.
+Câu 60. Người được chở trên xe mô tô có được kéo theo người đang điều khiển xe đạp hay không?
+1. Chỉ được phép nếu cả hai đội mũ bảo hiểm.
+2. Không được phép.
+3. Chỉ được thực hiện trên đường vắng.
+Câu 61. Trường hợp người được chở trên xe mô tô, xe gắn máy, các loại xe tương tự xe mô tô và các loại xe tương tự xe gắn máy không đội "mũ bảo hiểm cho người đi mô tô, xe máy" hoặc không cài quai đúng quy cách (trừ trường hợp chở người bệnh đi cấp cứu, trẻ em dưới 06 tuổi, áp giải người có hành vi vi phạm pháp luật) thì việc xử phạt vi phạm hành chính được quy định như thế nào?
+1. Không bị xử phạt chỉ bị nhắc nhở.
+2. Người được chở không bị xử phạt, chỉ xử phạt người điều khiển xe mô tô, xe gắn máy.
+3. Người được chở bị xử phạt, không xử phạt người điều khiển xe mô tô, xe gắn máy.
+4. Xử phạt cả người điều khiển và người được chở trên xe mô tô, xe gắn máy.
+Câu 62. Trong các trường hợp dưới đây, để bảo đảm an toàn khi tham gia giao thông, người lái xe mô tô cần thực hiện như thế nào?
+1. Phải đội mũ bảo hiểm theo đúng quy chuẩn kỹ thuật quốc gia và cài quai đúng quy cách, không sử dụng ô, điện thoại di động, thiết bị âm thanh (trừ thiết bị trợ thính).
+2. Phải đội mũ bảo hiểm khi trời mưa gió hoặc trời quá nắng; có thể sử dụng ô, điện thoại di động, thiết bị âm thanh nhưng phải bảo đảm an toàn.
+3. Phải đội mũ bảo hiểm khi cảm thấy mất an toàn giao thông hoặc khi chuẩn bị di chuyển quãng đường xa.
+Câu 63. Thứ tự xuống phà như thế nào là đúng quy tắc giao thông?
+1. Xe thô sơ, người đi bộ xuống trước, xe cơ giới, xe máy chuyên dùng xuống sau.
+2. Xe cơ giới, xe máy chuyên dùng xuống trước, xe thô sơ, người đi bộ xuống sau.
+3. Xe cơ giới, xe thô sơ xuống trước, xe máy chuyên dùng, người đi bộ xuống sau.
+Câu 64. Khi lái xe trong đô thị và khu đông dân cư trong thời gian từ 22 giờ ngày hôm trước đến 05 giờ ngày hôm sau, nếu cần vượt một xe khác, người lái xe phải báo hiệu như thế nào là đúng quy tắc giao thông?
+1. Chỉ được báo hiệu bằng còi.
+2. Phải báo hiệu bằng cả còi và đèn.
+3. Chỉ được báo hiệu bằng đèn.
+Câu 65. Khi điều khiển xe chạy trên đường, biết có xe sau xin vượt, nếu đủ điều kiện an toàn người điều khiển phương tiện phải làm gì?
+1. Tăng tốc độ và ra hiệu cho xe sau vượt, không được gây trở ngại cho xe xin vượt.
+2. Giảm tốc độ, có tín hiệu rẽ phải để báo hiệu cho người điều khiển phương tiện tham gia giao thông đường bộ phía sau biết được vượt và đi sát về bên phải của phần đường xe chạy cho đến khi xe sau đã vượt qua, không được cản trở đối với xe xin vượt.
+3. Cho xe đi sát về bên trái của phần đường xe chạy và ra hiệu cho xe sau vượt, không được gây trở ngại cho xe xin vượt.
+Câu 66. Trên đường không phân chia thành hai chiều xe chạy riêng biệt, người điều khiển phương tiện tham gia giao thông đường bộ phải tránh xe đi ngược chiều như thế nào để bảo đảm an toàn?
+1. Giảm tốc độ và cho xe đi về bên phải theo chiều xe chạy của mình.
+2. Một trong hai xe phải dừng lại cho xe kia đi qua mới được đi.
+3. Tăng tốc độ, cho xe đi về bên phải theo chiều xe chạy của mình để nhanh chóng vượt qua.
+Câu 67. Khi tránh xe đi ngược chiều, các xe phải nhường đường như thế nào là đúng quy tắc giao thông?
+1. Nơi đường hẹp chỉ đủ cho một xe chạy và có chỗ tránh xe thì xe nào ở gần chỗ tránh hơn phải vào vị trí tránh, nhường đường cho xe đi ngược chiều.
+2. Xe xuống dốc phải nhường đường cho xe lên dốc.
+3. Xe có chướng ngại vật phía trước phải nhường đường cho xe không có chướng ngại vật phía trước.
+4. Cả ba ý trên.
+Câu 68. Người lái xe phải làm gì để bảo đảm an toàn khi lái xe trên đường cong có tầm nhìn bị hạn chế?
+1. Quan sát, giảm tốc độ hoặc dừng lại để bảo đảm an toàn.
+2. Đi sang làn đường của xe ngược chiều để mở rộng tầm nhìn và vượt xe khác.
+3. Cho xe đisát bên phải làn đường, bật tín hiệu báo hiệu để vượt bên phải xe khác.
+Câu 69. Tại nơi đường giao nhau, người lái xe đang đi trên đường không ưu tiên, đường nhánh phải nhường đường như thế nào là đúng quy tắc giao thông?
+1. Nhường đường cho xe đi ở bên phải mình tới.
+2. Nhường đường cho xe đi ở bên trái mình tới.
+3. Nhường đường cho xe đi trên đường ưu tiên hoặc đường chính từ bất kỳ hướng nào tới.
+Câu 70. Tại nơi đường giao nhau có báo hiệu đi theo vòng xuyến, người lái xe phải nhường đường như thế nào là đúng quy tắc giao thông?
+1. Nhường đường cho xe đi đến từ bên phải.
+2. Nhường đường cho xe đi đến từ bên trái.
+3. Không phải nhường đường.
+Câu 71. Tại nơi đường giao nhau không có báo hiệu đi theo vòng xuyến, người điều khiển phương tiện phải nhường đường như thế nào là đúng quy tắc giao thông?
+1. Phải nhường đường cho xe đi đến từ bên phải.
+2. Xe báo hiệu xin đường trước, xe đó được đi trước.
+3. Phải nhường đường cho xe đi đến từ bên trái.
+Câu 72. Người lái xe phải nhanh chóng giảm tốc độ, đi sát lề đường bên phải hoặc dừng lại để nhường đường cho các loại xe nào dưới đây?
+1. Xe chữa cháy của Cảnh sát phòng cháy, chữa cháy và cứu nạn, cứu hộ và xe chữa cháy của các lực lượng khác; xe của lực lượng quân sự, công an và kiểm sát; đoàn xe có xe Cảnh sát giao thông dẫn đường; xe cứu thương; xe hộ đê không có tín hiệu ưu tiên theo quy định.
+2. Xe ưu tiên gồm xe chữa cháy của Cảnh sát phòng cháy, chữa cháy và cứu nạn, cứu hộ và xe chữa cháy của các lực lượng khác được huy động đi làm nhiệm vụ chữa cháy; xe của lực lượng quân sự, công an và kiểm sát đi làm nhiệm vụ khẩn cấp; đoàn xe có xe Cảnh sát giao thông dẫn đường; xe cứu thương đi làm nhiệm vụ cấp cứu; xe hộ đê đi làm nhiệm vụ; xe đi làm nhiệm vụ cứu nạn, cứu hộ, khắc phục sự cố thiên tai, dịch bệnh hoặc xe đi làm nhiệm vụ trong tình trạng khẩn cấp theo quy định của pháp luật; đoàn xe tang.
+3. Xe ô tô, xe máy, đoàn xe đang diễu hành có tổ chức có báo tín hiệu xin vượt bằng còi và đèn.
+Câu 73. Khi có tín hiệu của xe ưu tiên, người và phương tiện tham gia giao thông đường bộ phải tuân thủ quy định nào dưới đây?
+1. Giảm tốc độ, đi sát lề đường bên phải hoặc dừng lại để nhường đường.
+2. Tăng tốc độ và đi sát lề đường bên phải để nhường đường.
+3. Giảm tốc độ, đi sát lề đường bên trái để nhường đường.
+Câu 74. Khi đang lái xe, phía trước có một xe Cảnh sát giao thông không phát tín hiệu ưu tiên, người lái xe có được phép vượt hay không?
+1. Không được vượt.
+2. Được phép vượt ở phần đường dành cho người đi bộ qua đường.
+3. Được vượt khi bảo đảm an toàn.
+Câu 75. Khi đang lái xe, phía trước có một xe cứu thương đang phát tín hiệu ưu tiên, người lái xe có được phép vượt hay không?
+1. Không được vượt.
+2. Được vượt khi đang đi trên cầu.
+3. Được phép vượt khi đi qua nơi giao nhau có ít phương tiện cùng tham gia giao thông.
+4. Được vượt khi bảo đảm an toàn.
+Câu 76. Khi tới đường ngang không có người gác, chắn đường bộ, chuông, đèn tín hiệu, người tham gia giao thông đường bộ phải làm gì để bảo đảm an toàn?
+1. Dừng lại về bên phải đường của mình, trước vạch dừng xe và quan sát hai phía, khi không có phương tiện giao thông đường sắt tới mới được đi qua.
+2. Quan sát hai phía, khi không có phương tiện giao thông đường sắt tới thì nhanh chóng đi qua.
+3. Dừng lại khoảng cách tối thiểu 3 mét tính từ ray đường sắt gần nhất, khi không có phương tiện giao thông đường sắt tới thì nhanh chóng đi qua.
+Câu 77. Tại đường ngang, cầu chung đường sắt, khi có hiệu lệnh của nhân viên gác chắn, đèn đỏ sáng nhấp nháy, chuông kêu, chắn đường bộ đang dịch chuyển hoặc đã đóng, người tham gia giao thông đường bộ phải làm gì để bảo đảm an toàn?
+1. Dừng lại về bên trái đường của mình, trước vạch dừng xe.
+2. Dừng lại giữa đường của mình, trước vạch dừng xe.
+3. Dừng lại về bên phải đường của mình, trước vạch dừng xe.
+Câu 78. Người tham gia giao thông đường bộ phải dừng lại về bên phải đường của mình trước vạch dừng xe tại đường ngang, cầu chung đường sắt khi có báo hiệu nào dưới đây?
+1. Hiệu lệnh của nhân viên gác chắn.
+2. Đèn đỏ sáng nhấp nháy, chuông kêu.
+3. Chắn đường bộ đang dịch chuyển hoặc đã đóng.
+4. Cả ba ý trên.
+Câu 79. Người điều khiển phương tiện tham gia giao thông trong hầm đường bộ ngoài việc phải tuân thủ các quy tắc giao thông còn phải thực hiện những quy định nào dưới đây?
+1. Xe cơ giới, xe máy chuyên dùng phải bật đèn chiếu gần; xe thô sơ phải bật đèn hoặc có vật phát sáng báo hiệu; không dừng xe, đỗ xe trong hầm đường bộ; trường hợp gặp sự cố kỹ thuật hoặc bất khả kháng khác buộc phải dừng xe, đỗ xe, người lái xe, người điều khiển xe máy chuyên dùng phải đưa xe vào vị trí dừng xe, đỗ xe khẩn cấp, nếu không di chuyển được, phải có báo hiệu bằng đèn khẩn cấp và đặt biển hoặc đèn cảnh báo về phía sau xe khoảng cách bảo đảm an toàn.
+2. Xe cơ giới, xe máy chuyên dùng phải bật đèn chiếu xa; được dừng xe, đỗ xe khi cần thiết.
+3. Phải cho xe chạy trên một làn đường và chỉ chuyển làn ở nơi được phép; được quay đầu xe, lùi xe khi cần thiết.
+Câu 80. Người điều khiển phương tiện tham gia giao thông đường bộ phải quan sát, giảm tốc độ hoặc dừng lại để bảo đảm an toàn trong các trường hợp nào dưới đây?
+1. Có báo hiệu cảnh báo nguy hiểm hoặc có chướng ngại vật trên đường; chuyển hướng xe chạy hoặc tầm nhìn bị hạn chế.
+2. Nơi cầu, cống hẹp, đập tràn, đường ngầm, hầm chui, hầm đường bộ; có vật nuôi đi trên đường hoặc chăn thả ở ven đường.
+3. Điểm dừng xe, đỗ xe trên đường bộ có khách đang lên, xuống xe.
+4. Cả ba ý trên.
+Câu 81. Người lái xe được phép vượt xe khác về bên phải trong trường hợp nào dưới đây?
+1. Xe phía trước có tín hiệu rẽ trái hoặc đang rẽ trái hoặc khi xe chuyên dùng đang làm việc trên đường mà không thể vượt bên trái.
+2. Xe phía trước đang đi sát lề đường bên trái.
+3. Cả hai ý trên.
+Câu 82. Khi có xe xin vượt, người lái xe mô tô xử lý như thế nào nếu đủ điều kiện an toàn cho xe phía sau vượt?
+1. Giảm tốc độ, có tín hiệu rẽ phải để báo hiệu cho người điều khiển phương tiện tham gia giao thông đường bộ phía sau biết được vượt và đi sát về bên phải của phần đường xe chạy cho đến khi xe sau đã vượt qua, không được cản trở đối với xe xin vượt.
+2. Lái xe vào lề đường bên trái và giảm tốc độ để xe phía sau vượt qua, không được gây trở ngại đối với xe xin vượt.
+3. Tăng tốc độ, đi sát về bên phải của phần đường xe chạy cho đến khi xe sau đã vượt qua.
+Câu 83. Những trường hợp nào dưới đây không được đi trên đường cao tốc, trừ người, phương tiện giao thông đường bộ và thiết bị phục vụ việc quản lý, bảo trì đường cao tốc?
+1. Xe máy chuyên dùng có tốc độ thiết kế nhỏ hơn tốc độ tối thiểu quy định đối với đường cao tốc, xe chở người bốn bánh có gắn động cơ, xe chở hàng bốn bánh có gắn động cơ, xe mô tô, xe gắn máy, các loại xe tương tự xe mô tô, xe gắn máy, xe thô sơ, người đi bộ.
+2. Xe máy chuyên dùng có tốc độ thiết kế lớn hơn tốc độ tối thiểu quy định đối với đường cao tốc.
+3. Xe ô tô và xe máy chuyên dùng có tốc độ thiết kế lớn hơn 80 km/h.
+Câu 84. Theo quy định về độ tuổi, người đủ bao nhiêu tuổi trở lên thì được cấp giấy phép lái xe mô tô hai bánh có dung tích xi lanh đến 125 cm3 và xe ô tô chở người đến 8 chỗ (không kể chỗ của người lái xe); xe ô tô tải và ô tô chuyên dùng có khối lượng toàn bộ theo thiết kế đến 3.500 kg?
+1. 16 tuổi.
+2. 17 tuổi
+3. 18 tuổi.
+Câu 85. Người đủ 16 tuổi đến dưới 18 tuổi chỉ được điều khiển các loại xe nào dưới đây?
+1. Xe mô tô hai bánh có dung tích xi-lanh đến 125 cm3.
+2. Xe gắn máy.
+3. Xe ô tô chở người đến 08 chỗ (không kể chỗ của người lái xe); xe ô tô tải và ô tô chuyên dùng có khối lượng toàn bộ theo thiết kế đến 3.500 kg; các loại xe ô tô quy định cho giấy phép lái xe hạng B kéo rơ moóc có khối lượng toàn bộ theo thiết kế đến 750 kg.
+4. Cả ba ý trên.
+Câu 86. Người có Giấy phép lái xe mô tô hạng A1 không được phép điều khiển loại xe nào dưới đây?
+1. Xe mô tô hai bánh có dung tích xi-lanh 125 cm3 hoặc có công suất động cơ điện đến 11 kW.
+2. Xe mô tô ba bánh.
+3. Cả hai ý trên.
+Câu 87. Người có Giấy phép lái xe mô tô hạng A1 được cấp sau ngày 01/01/2025 được phép điều khiển loại xe nào dưới đây?
+1. Xe mô tô hai bánh có dung tích xi-lanh đến 125 cm3 hoặc có công suất động cơ điện đến 11 kW.
+2. Xe mô tô ba bánh.
+3. Cả hai ý trên.
+Câu 88. Người có Giấy phép lái xe mô tô hạng A được phép điều khiển loại xe nào dưới đây?
+1. Xe mô tô hai bánh có dung tích xi-lanh đến 125 cm3 hoặc có công suất động cơ điện đến 11 kW.
+2. Xe mô tô hai bánh có dung tích xi-lanh trên 125 cm3 hoặc có công suất động cơ điện trên 11 kW.
+3. Cả hai ý trên.
+Câu 89. Người lái xe khi tham gia giao thông đường bộ phải đảm bảo các điều kiện nào dưới đây?
+1. Phải đủ tuổi, sức khỏe theo quy định của pháp luật; có giấy phép lái xe đang còn điểm, còn hiệu lực phù hợp với loại xe đang điều khiển do cơ quan có thẩm quyền cấp (trừ người lái xe gắn máy).
+2. Phải là người đứng tên trong đăng ký xe.
+3. Cả hai ý trên.
+Câu 90. Khi tham gia giao thông đường bộ, người lái xe phải mang theo các giấy tờ gì?
+1. Chứng nhận đăng ký xe hoặc bản sao Chứng nhận đăng ký xe có chứng thực kèm bản gốc giấy tờ xác nhận của tổ chức tín dụng, chi nhánh ngân hàng nước ngoài còn hiệu lực trong trường hợp xe đang được thế chấp tại tổ chức tín dụng, chi nhánh ngân hàng nước ngoài.
+2. Giấy phép lái xe phù hợp với loại xe đang điều khiển; chứng nhận kiểm định an toàn kỹ thuật và bảo vệ môi trường đối với xe cơ giới theo quy định của pháp luật; chứng nhận bảo hiểm bắt buộc trách nhiệm dân sự của chủ xe cơ giới.
+3. Trường hợp các giấy tờ nêu trên đã được tích hợp vào tài khoản định danh điện tử thì việc xuất trình, kiểmtra có thể thực hiện thông qua tài khoản định danh điện tử.
+4. Cả ba ý trên.
+Câu 91. Người có giấy phép lái xe chưa bị trừ hết 12 điểm, được phục hồi điểm giấy phép lái xe trong trường hợp nào sau đây?
+1. Không được phục hồi.
+2. Được phục hồi đủ 12 điểm, nếu không bị trừ điểm trong thời hạn 12 tháng từ ngày bị trừ điểm gần nhất.
+Câu 92. Người có giấy phép lái xe đã bị trừ hết điểm phải làm gì để phục hồi điểm giấy phép lái xe?
+1. Không vi phạm pháp luật trật tự, an toàn giao thông đường bộ trong thời gian 12 tháng kể từ ngày bị trừ hết điểm.
+2. Sau thời hạn ít nhất là 06 tháng kể từ ngày bị trừ hết điểm, người có phép lái xe được tham gia kiểm tra nội dung kiến thức pháp luật về trật tự, an toàn giao thông đường bộ theo quy định, có kết quả đạt yêu cầu thì được phục hồi đủ 12 điểm.
+3. Cả hai ý trên.
+Câu 93. Trách nhiệm của tổ chức, cá nhân đứng tên trong giấy chứng nhận đăng ký xe khi chưa thực hiện thu hồi chứng nhận đăng ký xe, biển số xe được quy định như thế nào?
+1. Tiếp tục chịu trách nhiệm của chủ xe.
+2. Không chịu trách nhiệm sau khi đã chuyển nhượng, trao đổi, tặng, cho.
+Câu 94. Trên đường bộ, trong khu vực đông dân cư, đường đôi hoặc đường một chiều có từ hai làn xe cơ giới trở lên, xe mô tô hai bánh, ô tô chở người đến 28 chỗ không kể chỗ của người lái xe tham gia giao thông với tốc độ khai thác tối đa cho phép là bao nhiêu?
+1. 60 km/h.
+2. 50 km/h.
+3. 40 km/h.
+Câu 95. Trên đường bộ (trừ đường cao tốc) trong khu vực đông dân cư, đường hai chiều hoặc đường một chiều có một làn xe cơ giới, xe mô tô hai bánh, ô tô chở người đến 28 chỗ không kể chỗ của người lái xe tham gia giao thông với tốc độ khai thác tối đa cho phép là bao nhiêu?
+1. 60 km/h.
+2. 50 km/h.
+3. 40 km/h.
+Câu 96. Trên đường bộ ngoài khu vực đông dân cư, đường đôi hoặc đường một chiều có từ hai làn xe cơ giới trở lên (trừ đường cao tốc) loại xe nào dưới đây được tham gia giao thông với tốc độ khai thác tối đa cho phép là 70 km/h?
+1. Xe ô tô chở người đến 28 chỗ không kể chỗ của người lái xe (trừ xe buýt); ô tô tải có trọng tải không lớn hơn 3,5 tấn.
+2. Xe ô tô chở người trên 28 chỗ không kể chỗ người lái xe (trừ xe buýt); ô tô tải có trọng tải trên 3,5 tấn (trừ ô tô xi téc).
+3. Xe buýt; ô tô đầu kéo kéo sơ mi rơ moóc (trừ ô tô đầu kéo kéo sơ mi rơ moóc xi téc); xe mô tô; ô tô chuyên dùng (trừ ô tô trộn vữa, ô tô trộn bê tông lưu động).
+4. Ô tô kéo rơ moóc; ô tô kéo xe khác; ô tô trộn vữa, ô tô trộn bê tông lưu động, ô tô xi téc, ô tô đầu kéo kéo sơ mi rơ moóc xi téc, ô tô kéo theo rơ moóc xi téc.
+Câu 97. Trên đường bộ ngoài khu vực đông dân cư, đường hai chiều hoặc đường một chiều có một làn xe cơ giới (trừ đường cao tốc), loại xe nào dưới đây được tham gia giao thông với tốc độ khai thác tối đa cho phép là 60 km/h?
+1. Xe ô tô chở người đến 28 chỗ không kể chỗ của người lái xe (trừ xe buýt); ô tô tải có trọng tải không lớn hơn 3,5 tấn.
+2. Xe ô tô chở người trên 28 chỗ không kể chỗ người lái xe (trừ xe buýt); ô tô tải có trọng tải trên 3,5 tấn (trừ ô tô xi téc).
+3. Xe buýt; ô tô đầu kéo kéo sơ mi rơ moóc (trừ ô tô đầu kéo kéo sơ mi rơ moóc xi téc); xe mô tô; ô tô chuyên dùng (trừ ô tô trộn vữa, ô tô trộn bê tông lưu động).
+4. Ô tô kéo rơ moóc; ô tô kéo xe khác; ô tô trộn vữa, ô tô trộn bê tông lưu động, ô tô xi téc, ô tô đầu kéo kéo sơ mi rơ moóc xi téc, ô tô kéo theo rơ moóc xi téc.
+Câu 98. Người lái xe phải giảm tốc độ thấp hơn tốc độ tối đa cho phép đến mức cần thiết, chú ý quan sát và chuẩn bị sẵn sàng những tình huống có thể xảy ra để phòng ngừa tai nạn trong các trường hợp nào dưới đây?
+1. Gặp biển báo nguy hiểm và cảnh báo trên đường.
+2. Gặp biển chỉ dẫn trên đường.
+3. Gặp biển báo hết mọi lệnh cấm.
+4. Gặp biển báo hết hạn chế tốc độ tối đa cho phép.
+Câu 99. Khi gặp xe buýt đang dừng đón, trả khách, người điều khiển xe mô tô phải xử lý như thế nào dưới đây?
+1. Tăng tốc độ để nhanh chóng vượt qua xe buýt.
+2. Quan sát, giảm tốc độ đi qua xe buýt hoặc dừng lại để bảo đảm an toàn.
+Câu 100. Việc sử dụng xe mô tô, xe gắn máy, xe thô sơ để vận chuyển hành khách, hàng hóa phải thực hiện các quy định nào dưới đây để đảm bảo an toàn giao thông?
+1. Kiểm tra điều kiện bảo đảm an toàn của xe trước khi tham gia giao thông đường bộ; mang đủ giấy tờ theo quy định của pháp luật.
+2. Kiểm tra việc sắp xếp hàng hóa bảo đảm an toàn; không chở quá số người, chở hành lý, hàng hoá vượt quá khối lượng cho phép hoặc vượt quá khổ giới hạn của xe.
+3. Cả hai ý trên.
+Câu 101. Những hành vi nào sau đây thể hiện là người có văn hóa giao thông?
+1. Luôn tuân thủ pháp luật về trật tự, an toàn giao thông đường bộ, nhường nhịn và giúp đỡ người khác.
+2. Đi nhanh, vượt đèn đỏ nếu không có lực lượng Công an.
+3. Bấm còi và nháy đèn liên tục để cảnh báo xe khác.
+4. Tránh nhường đường để đi nhanh hơn.
+Câu 102. Khái niệm về văn hóa giao thông được hiểu như thế nào là đúng?
+1. Là sự hiểu biết và chấp hành nghiêm chỉnh pháp luật về giao thông, là ý thức trách nhiệm với cộng đồng khi tham gia giao thông.
+2. Là sự tôn trọng, nhường nhịn, giúp đỡ và ứng xử có văn hóa giữa những người tham gia giao thông với nhau.
+3. Cả hai ý trên.
+Câu 103. Người lái xe không điều khiển xe đi đúng làn đường quy định,phóng nhanh, vượt ẩu, vượt đèn đỏ, đi vào đường cấm được coi là hành vi nào trong các hành vi dưới đây?
+1. Là thiếu văn hóa giao thông, vi phạm pháp luật về trật tự, an toàn giao thông đường bộ.
+2. Là thiếu văn hóa giao thông.
+Câu 104. Người lái xe có văn hóa giao thông khi tham gia giao thông đường bộ phải đáp ứng các điều kiện nào dưới đây?
+1. Hiểu biết và chấp hành nghiêm chỉnh pháp luật về giao thông đường bộ; có ý thức trách nhiệm với cộng đồng khi tham gia giao thông; tôn trọng, nhường nhịn, giúp đỡ và ứng xử có văn hóa với những người cùng tham gia giao thông.
+2. Điều khiển xe vượt quá tốc độ, đi không đúng làn đường.
+Câu 105. Người lái xe mô tô có văn hóa giao thông khi tham gia giao thông phải tuân thủ những quy định nào dưới đây?
+1. Điều khiển xe đi bên phải theo chiều đi của mình; đi đúng phần đường, làn đường quy định; đội mũ bảo hiểm đúng quy chuẩn kỹ thuật quốc gia, cài quai đúng quy cách.
+2. Điều khiển xe đi trên phần đường, làn đường có ít phương tiện tham gia giao thông.
+3. Điều khiển xe và đội mũ bảo hiểm ở nơi có biển báo bắt buộc đội mũ bảo hiểm.
+Câu 106. Trong các hành vi dưới đây, người lái xe có văn hóa giao thông phải ứng xử như thế nào?
+1. Điều khiển xe đi bên phải theo chiều đi của mình; đi đúng phần đường, làn đường quy định; dừng, đỗ xe đúng nơi quy định; đã uống rượu, bia thì không lái xe.
+2. Điều khiển xe đi trên phần đường, làn đường có ít phương tiện giao thông; dừng xe, đỗ xe ở nơi thuận tiện hoặc theo yêu cầu của hành khách, của người thân.
+3. Dừng và đỗ xe ở nơi thuận tiện cho việc chuyên chở hành khách và giao nhận hàng hóa; sử dụng ít rượu, bia thì có thể lái xe.
+Câu 107. Khi tham gia giao thông việc sử dụng còi xe nên dùng như thế nào để thể hiện là người có văn hóa giao thông?
+1. Chỉ bấm còi khi thật sự cần thiết, không bấm còi liên tục hoặc kéo dài, sử dụng còi với mức âm lượng theo quy định.
+2. Bấm còi liên tục để các xe khác nhường đường.
+3. Bấm còi to khi đi qua khu vực đông dân cư.
+4. Không cần dùng còi, tránh gây tiếng ồn là văn minh.
+Câu 108. Người điều khiển phương tiện tham giao thông đường bộ gây ra tai nạn giao thông đường bộ, người liên quan đến vụ tai nạn giao thông đường bộ có trách nhiệm gì dưới đây?
+1. Dừng ngay phương tiện, cảnh báo nguy hiểm, giữ nguyên hiện trường, trợ giúp người bị nạn và báo tin cho cơ quan Công an, cơ sở khám bệnh, chữa bệnh.
+2. Ở lại hiện trường vụ tai nạn giao thông đường bộ cho đến khi người của cơ quan Công an đến, trừ trường hợp phải đi cấp cứu, đưa người bị nạn đi cấp cứu hoặc xét thấy bị đe dọa đến tính mạng, sức khỏe nhưng phải đến trình báo ngay cơ quan Công an, Ủy ban nhân dân nơi gần nhất.
+3. Cung cấp thông tin xác định danh tính về bản thân, người liên quan đến vụ tai nạn giao thông đường bộ và thông tin liên quan của vụ tai nạn giao thông đường bộ cho cơ quan có thẩm quyền.
+4. Cả ba ý trên.
+Câu 109. Người có mặt tại nơi xảy ra vụ tai giao thông đường bộ có trách nhiệm gì dưới đây?
+1. Giúp đỡ, cứu chữa kịp thời người bị nạn; báo tin ngay cho cơ quan Công an, cơ sở khám bệnh, chữa bệnh hoặc Ủy ban nhân dân nơi gần nhất; tham gia bảo vệ hiện trường; tham gia bảo vệ tài sản của người bị nạn; cung cấp thông tin liên quan về vụ tai nạn theo yêu cầu của cơ quan có thẩm quyền.
+2. Chụp lại hình ảnh vụ tai nạn (nếu có thiết bị ghi hình) và nhanh chóng rời khỏi hiện trường vụ tai nạn.
+Câu 110. Trong đoạn đường hai chiều tại khu đông dân cư đang ùn tắc, người điều khiển xe mô tô có văn hóa giao thông sẽ lựa chọn cách xử lý tình huống nào dưới đây?
+1. Cho xe lấn sang làn ngược chiều để nhanh chóng thoát khỏi nơi ùn tắc.
+2. Điều khiển xe trên vỉa hè để nhanh chóng thoát khỏi nơi ùn tắc.
+3. Kiên nhẫn tuân thủ hướng dẫn của người điều khiển giao thông hoặc tín hiệu đèn giao thông, di chuyển trên đúng phần đường bên phải theo chiều đi, nhường đường cho các phương tiện đi ngược chiều.
+Câu 111. Khi điều khiển xe mô tô tay ga xuống đường dốc dài, độ dốc cao, người lái xe cần thực hiện các thao tác nào dưới đây để bảo đảm an toàn?
+1. Giữ tay ga ở mức độ phù hợp,sử dụng phanh trước và phanh sau để giảm tốc độ.
+2. Nhả hết tay ga, tắt động cơ, sử dụng phanh trước và phanh sau để giảm tốc độ.
+3. Sử dụng phanh trước để giảm tốc độ kết hợp với tắt chìa khóa điện của xe.
+Câu 112. Khi điều khiển xe trên đường vòng người lái xe cần phải làm gì để bảo đảm an toàn?
+1. Quan sát cẩn thận các chướng ngại vật và báo hiệu bằng coi, đèn; giảm tốc độ tới mức cần thiết, về số thấp và thực hiện quay vòng với tốc độ phù hợp với bán kính cong của đường vòng.
+2. Quan sát cẩn thận các chướng ngại vật và báo hiệu bằng còi, đèn; tăng tốc để nhanh chóng qua đường vòng và giảm tốc độ sau khi qua đường vòng.
+Câu 113. Khi điều khiển xe qua đường sắt, người lái xe cần phải thực hiện các thao tác nào dưới đây để bảo đảm an toàn?
+1. Khi có chuông báo hoặc thanh chắn đã hạ xuống, người lái xe phải dừng xe tạm thời đúng khoảng cách an toàn, kéo phanh tay nếu đường dốc hoặc phải chờ lâu.
+2. Khi không có chuông báo hoặc thanh chắn không hạ xuống, người lái xe cần phải quan sát nếu thấy đủ điều kiện an toàn thì về số thấp, tăng ga nhẹ và không thay đổi số trong quá trình vượt qua đường sắt để tránh động cơ chết máy cho xe cho vượt qua.
+3. Cả hai ý trên.
+Câu 114. Trong các loại nhiên liệu dưới đây, loại nhiên liệu nào giảm thiểu ô nhiễm môi trường?
+1. Xăng và dầu diesel.
+2. Xăng sinh học và khí sinh học.
+3. Ý 1 và ý 2.
+Câu 115. Các biện pháp tiết kiệm nhiên liệu khi chạy xe?
+1. Bảo dưỡng xe theo định kỳ và có kế hoạch lộ trình trước khi xe chạy.
+2. Kiểm tra áp suất lốp theo quy định và chạy xe với tốc độ phù hợp với tình trạng mặt đường và mật độ giao thông trên đường.
+3. Cả hai ý trên.
+Câu 116. Khi tầm nhìn bị hạn chế bởi sương mù hoặc mưa to, người lái xephải thực hiện các thao tác nào để bảo đảm an toàn?
+1. Tăng tốc độ, chạy gần xe trước, nhìn đèn hậu để định hướng.
+2. Giảm tốc độ, chạy cách xa xe trước với khoảng cách an toàn, bật đèn sương mù và đèn chiếu gần.
+3. Tăng tốc độ, bật đèn pha vượt qua xe chạy trước.
+Câu 117. Khi đèn pha của xe đi ngược chiều gây chói mắt, làm giảm khả năng quan sát trên đường, người lái xe xử lý như thế nào dưới đây để bảo đảm an toàn?
+1. Giảm tốc độ, giữ vững tay lái, nhìn chếch sang lề đường bên phải.
+2. Bật đèn pha chiếu xa và giữ nguyên tốc độ.
+3. Tăng tốc độ, bật đèn pha đối diện xe phía trước.
+Câu 118. Để đạt được hiệu quả phanh cao nhất, người lái xe mô tô phải sử dụng các kỹ năng như thế nào dưới đây?
+1. Sử dụng phanh trước.
+2. Sử dụng phanh sau.
+3. Giảm hết ga, sử dụng đồng thời cả phanh sau và phanh trước.
+Câu 119. Khi đang lái xe mô tô hoặc ô tô, nếu có nhu cầu sử dụng điện thoại để nhắn tin hoặc gọi điện, người lái xe phải thực hiện như thế nào trong các tình huống nêu dưới đây?
+1. Giảm tốc độ để bảo đảm an toàn với xe phía trước và sử dụng điện thoại để liên lạc.
+2. Giảm tốc độ để dừng xe ở nơi cho phép sau đó sử dụng điện thoại để liên lạc.
+3. Tăng tốc độ để cách xa xe phía sau và sử dụng điện thoại để liên lạc.
+Câu 120. Những thói quen nào dưới đây khi điều khiển xe mô tô tay ga tham gia giao thông dễ gây tai nạn nguy hiểm?
+1. Sử dụng còi.
+2. Phanh đồng thời cả phanh trước và phanh sau.
+3. Chỉ sử dụng phanh trước.
+Câu 121. Khi điều khiển xe mô tô quay đầu, người lái xe cần thực hiện như thế nào để bảo đảm an toàn?
+1. Bật tín hiệu báo rẽ trước khi quay đầu, từ từ giảmtốc độ đến mức có thể dừng lại.
+2. Chỉ quay đầu xe tại những nơi được phép quay đầu.
+3. Quan sát an toàn các phương tiện tới từ phía trước, phía sau, hai bên đồng thời nhường đường cho xe từ bên phải và phía trước đi tới.
+4. Cả ba ý trên.
+Câu 122. Tay ga trên xe mô tô hai bánh có tác dụng gì dưới đây?
+1. Để điều khiển xe chạy về phía trước.
+2. Để điều tiết công suất động cơ qua đó điều khiển tốc độ của xe.
+3. Để điều khiển xe chạy lùi.
+4. Ý 1 và ý 2.
+Câu 123. Gương chiếu hậu của xe mô tô hai bánh có tác dụng gì dưới đây?
+1. Để quan sát an toàn phía bên trái khi chuẩn bị rẽ trái.
+2. Để quan sát an toàn phía bên phải khi chuẩn bị rẽ phải.
+3. Để quan sát an toàn phía sau của bên trái và bên phải trước khi chuyển hướng.
+4. Để quan sát an toàn phía trước cả bên trái và bên phải trước khi chuyển hướng.
+Câu 124. Để bảo đảm an toàn khi tham gia giao thông, người lái xe mô tô hai bánh cần điều khiển tay ga như thế nào?
+1. Tăng ga thật mạnh, giảm ga từ từ.
+2. Tăng ga thật mạnh, giảm ga thật nhanh.
+3. Tăng ga từ từ, giảm ga thật nhanh.
+4. Tăng ga từ từ, giảm ga từ từ.
+Câu 125. Để tránh đổ, ngã khi điều khiển xe mô tô hai bánh ở nơi đường xấu, nhỏ và hẹp, người lái xe cần xử lý như thế nào?
+1. Đi ở tốc độ thấp, quan sát liên tục khoảng cách từ 05 m đến 10 m phía trước để điều chỉnh sớm hướng di chuyển.
+2. Trong quá trình di chuyển không nên dùng phanh trước tránh làm khóa bánh dẫn hướng.
+3. Không được lắc người sang trái hoặc phải nhiều, trọng tâm cơ thể cần trùng với trọng tâm của xe.
+4. Cả ba ý trên.
+Câu 126. Biển nào cấm máy kéo?
+1. Biển 1.
+2. Biển 2 và biển 3.
+3. Biển 1 và biển 3.
+4. Cả ba biển.
+Câu 127. Biển nào báo hiệu cấm xe mô tô ba bánh chở hàng đi qua?
+1. Biển 1 và biển 2.
+2. Biển 1 và biển 3.
+3. Biển 2 và biển 3.
+Câu 128. Biển nào dưới đây xe gắn máy được phép đi vào?
+1. Biển 1.
+2. Biển 2.
+3. Cả hai biển.
+Câu 129. Biển nào báo hiệu cấm xe mô tô đi vào?
+1. Biển 1.
+2. Biển 2.
+3. Biển 3.
+Câu 130. Khi gặp biển nào thì xe mô tô hai bánh được đi vào?
+1. Không biển nào.
+2. Biển 1 và biển 2.
+3. Biển 2 và biển 3.
+4. Cả ba biển.
+Câu 131. Biển nào cấm quay đầu xe?
+1. Biển 1.
+2. Biển 2.
+3. Không biển nào.
+4. Cả hai biển.
+Câu 132. Biển nào cấm xe rẽ trái?
+1. Biển 1.
+2. Biển 2.
+3. Cả hai biển.
+Câu 133. Khi gặp biển nào xe được rẽ trái?
+1. Biển 1.
+2. Biển 2.
+3. Không biển nào.
+Câu 134. Biển nào cấm các phương tiện rẽ phải?
+1. Biển 1 và biển 2.
+2. Biển 1 và biển 3.
+3. Biển 2 và biển 3.
+4. Cả ba biển.
+Câu 135. Biển nào cấm các phương tiện rẽ trái?
+1. Biển 1 và biển 2.
+2. Biển 1 và biển 3.
+3. Biển 2 và biển 3.
+4. Cả ba biển.
+Câu 136. Biển nào xe được phép rẽ trái?
+1. Biển 1.
+2. Biển 2.
+3. Không biển nào.
+Câu 137. Biển nào xe quay đầu không bị cấm?
+1. Biển 1.
+2. Biển 2.
+3. Cả hai biển.
+Câu 138. Biển nào xe được phép quay đầu nhưng không được rẽ trái?
+1. Biển 1.
+2. Biển 2.
+3. Cả hai biển.
+Câu 139. Biển nào là biển "Cấm đi ngược chiều"?
+1. Biển 1.
+2. Biển 2.
+3. Cả ba biển.
+Câu 140. Biển nào dưới đây các phương tiện không được phép đi vào?
+1. Biển 1.
+2. Biển 2.
+3. Biển 1 và biển 2.
+Câu 141. Khi gặp biển nào xe ưu tiên theo luật định vẫn phải dừng lại?
+1. Biển 1.
+2. Biển 2.
+3. Cả ba biển.
+Câu 142. Biển nào cấm tất cả các loại xe cơ giới và thô sơ đi lại trên đường, trừ xe ưu tiên theo luật định (nếu đường vẫn cho xe chạy được)?
+1. Biển 1.
+2. Biển 2.
+3. Cả hai biển.
+Câu 143. Biển báo này có ý nghĩa như thế nào?
+1. Tốc độ tối đa cho phép về ban đêm cho các phương tiện là 70 km/h.
+2. Tốc độ tối thiểu cho phép về ban đêm cho các phương tiện là 70 km/h.
+Câu 144. Biển này có hiệu lực đối với xe mô tô hai bánh, ba bánh chở hàng không?
+1. Có.
+2. Không.
+Câu 145. Biển này có ý nghĩa như thế nào?
+1. Cấm xe cơ giới (trừ xe ưu tiên theo luật định) đi thẳng.
+2. Cấm các loại xe cơ giới và xe mô tô (trừ xe ưu tiên theo luật định) đi về bên trái và bên phải.
+3. Hướng trái và phải không cấm xe cơ giới.
+Câu 146. Biển phụ đặt dưới biển cấm bóp còi có ý nghĩa như thế nào?
+1. Báo khoảng cách đến nơi cấm bóp còi.
+2. Chiều dài đoạn đường cấm bóp còi từ nơi đặt biển.
+3. Báo cấm dùng còi có độ vang xa 500m.
+Câu 147. Chiều dài đoạn đường 500 m từ nơi đặt biển này, người lái xe có được phép bấm còi không?
+1. Được phép.
+2. Không được phép.
+Câu 148. Biển nào xe mô tô hai bánh được đi vào?
+1. Biển 1 và biển 2.
+2. Biển 1 và biển 3.
+3. Biển 2 và biển 3.
+Câu 149. Biển nào xe mô tô hai bánh không được đi vào?
+1. Biển 1.
+2. Biển 2.
+3. Biển 3.
+Câu 150. Ba biển này có hiệu lực như thế nào?
+1. Cấm các loại xe ở biển phụ đi vào.
+2. Cấm các loại xe cơ giới đi vào trừ loại xe ở biển phụ.
+Câu 151. Biển này có ý nghĩa như thế nào?
+1. Cấm dừng xe về hướng bên trái.
+2. Cấm dừng và đỗ xe theo hướng bên phải.
+3. Được phép đỗ xe và dừng xe theo hướng bên phải.
+Câu 152. Biển nào là biển "Tốc độ tối đa cho phép về ban đêm"?
+1. Biển 1.
+2. Biển 2.
+3. Cả hai biển.
+Câu 153. Biển nào báo hiệu hạn chế tốc độ của phương tiện không vượt quá trị số ghi trên biển?
+1. Biển 1.
+2. Biển 2.
+Câu 154. Số 50 ghi trên biển báo dưới đây có ý nghĩa như thế nào?
+1. Tốc độ tối đa các xe cơ giới được phép chạy.
+2. Tốc độ tối thiểu các xe cơ giới được phép chạy.
+Câu 155. Biển báo dưới đây có ý nghĩa như thế nào?
+1. Báo hiệu tốc độ tối đa cho phép các xe cơ giới chạy.
+2. Báo hiệu tốc độ tối thiểu cho phép các xe cơ giới chạy.
+Câu 156. Gặp biển nào người lái xe phải nhường đường cho người đi bộ?
+1. Biển 1.
+2. Biển 2.
+3. Biển 3.
+Câu 157. Biển nào chỉ đường dành cho người đi bộ, các loại xe không được đi vào khi gặp biển này?
+1. Biển 1.
+2. Biển 1 và biển 3.
+3. Biển 3.
+4. Cả ba biển.
+Câu 158. Biển nào báo hiệu "Đường dành cho xe thô sơ"?
+1. Biển 1.
+2. Biển 2.
+3. Biển 3.
+Câu 159. Biển nào báo hiệu sắp đến chỗ giao nhau nguy hiểm?
+1. Biển 1.
+2. Biển 1 và biển 2.
+3. Biển 2 và biển 3.
+4. Cả ba biển.
+Câu 160. Biển nào báo hiệu "Giao nhau với đường sắt có rào chắn"?
+1. Biển 1.
+2. Biển 2 và biển 3.
+3. Biển 3.
+Câu 161. Biển nào báo hiệu "Giao nhau có tín hiệu đèn"?
+1. Biển 1.
+2. Biển 2.
+3. Biển 3.
+4. Cả ba biển.
+Câu 162. Biển nào báo hiệu nguy hiểm giao nhau với đường sắt?
+1. Biển 1 và biển 2.
+2. Biển 1 và biển 3.
+3. Biển 2 và biển 3.
+4. Cả ba biển.
+Câu 163. Biển nào báo hiệu đường bộ giao nhau với đường sắt không có rào chắn?
+1. Biển 1 và biển 2.
+2. Biển 1 và biển 3.
+3. Biển 2 và biển 3.
+4. Cả ba biển.
+Câu 164. Biển nào báo hiệu sắp đến chỗ giao nhau giữa đường bộ và đường sắt?
+1. Biển 1.
+2. Biển 2.
+3. Biển 3.
+4. Biển 1 và biển 3.
+Câu 165. Biển nào báo hiệu "Cửa chui"?
+1. Biển 1.
+2. Biển 2.
+3. Biển 3.
+Câu 166. Hai biển này có ý nghĩa như thế nào?
+1. Để chỉ nơi đường sắt giao vuông góc với đường bộ không có rào chắn.
+2. Để báo trước sắp đến vị trí giao cắt đường bộ với đường sắt cùng mức, không vuông góc và không có người gác, không có rào chắn.
+3. Nơi đường sắt giao nhau với đường bộ.
+Câu 167. Biển nào báo hiệu "Hết đoạn đường ưu tiên"?
+1. Biển 1.
+2. Biển 2.
+3. Biển 3.
+Câu 168. Biển nào báo hiệu, chỉ dẫn xe đi trên đường này được quyền ưu tiên qua nơi giao nhau?
+1. Biển 1 và biển 2.
+2. Biển 1 và biển 3.
+3. Biển 2 và biển 3.
+4. Cả ba biển.
+Câu 169. Biển nào báo hiệu "Giao nhau với đường không ưu tiên"?
+1. Biển 1.
+2. Biển 2.
+3. Biển 3.
+4. Biển 2 và biển 3.
+Câu 170. Biển nào báo hiệu "Giao nhau với đường ưu tiên"?
+1. Biển 1.
+2. Biển 2.
+3. Biển 3.
+4. Cả ba biển.
+Câu 171. Biển nào báo hiệu "Đường giao nhau" của các tuyến đường cùng cấp?
+1. Biển 1.
+2. Biển 2.
+3. Biển 3.
+Câu 172. Biển nào báo hiệu "Đường hai chiều"?
+1. Biển 1.
+2. Biển 2.
+3. Biển 3.
+Câu 173. Biển nào báo hiệu phải giảm tốc độ, nhường đường cho xe cơ giới đi ngược chiều qua đường hẹp?
+1. Biển 1.
+2. Biển 2.
+3. Biển 3.
+Câu 174. Biển nào chỉ dẫn "Được ưu tiên qua đường hẹp"?
+1. Biển 1.
+2. Biển 2.
+3. Biển 3.
+4. Biển 2 và biển 3.
+Câu 175. Biển nào báo hiệu "Đường đôi"?
+1. Biển 1.
+2. Biển 2.
+3. Biển 3.
+Câu 176. Biển nào báo hiệu "Kết thúc đường đôi"?
+1. Biển 1.
+2. Biển 2.
+3. Biển 3.
+Câu 177. Biển nào báo hiệu "Giao nhau với đường hai chiều"?
+1. Biển 1.
+2. Biển 2.
+3. Biển 3.
+Câu 178. Biển nào báo hiệu "Giao nhau với đường hai chiều"?
+1. Biển 1.
+2. Biển 2.
+3. Biển 3.
+Câu 179. Biển nào báo hiệu "Chú ý chướng ngại vật"?
+1. Biển 1.
+2. Biển 2 và biển 3.
+3. Cả ba biển.
+Câu 180. Biển nào báo hiệu "Đường hầm"?
+1. Cả ba biển.
+2. Biển 2.
+3. Biển 2 và biển 3.
+Câu 181. Biển nào dưới đây là biển "Cầu hẹp"?
+1. Biển 1.
+2. Biển 2.
+3. Biển 3.
+Câu 182. Gặp biển nào người tham gia giao thông phải đi chậm và thận trọng đề phòng khả năng xuất hiện và di chuyển bất ngờ của trẻ em trên mặt đường?
+1. Biển 1.
+2. Biển 2.
+Câu 183. Biển nào chỉ dẫn nơi bắt đầu đoạn đường dành cho người đi bộ?
+1. Biển 1.
+2. Biển 2.
+3. Biển 3.
+Câu 184. Biển nào dưới đây báo hiệu gần đến đoạn đường thường có trẻ em đi ngang qua?
+1. Biển 1.
+2. Biển 2.
+3. Biển 3.
+4. Cả ba biển.
+Câu 185. Biển nào sau đây là biển "Dốc xuống nguy hiểm"?
+1. Biển 1.
+2. Biển 2.
+Câu 186. Biển báo này có ý nghĩa như thế nào?
+1. Báo hiệu đường có ổ gà, lồi lõm.
+2. Báo hiệu đường có gồ giảm tốc phía trước.
+Câu 187. Các biển báo này có ý nghĩa như thế nào?
+1. Để báo trước gần tới đoạn đường có hiện tượng đất đá từ trên ta luy dương sụt lở bất ngờ gây nguy hiểm cho xe cộ và người đi đường.
+2. Để báo trước nơi có kết cấu mặt đường rời rạc, khi phương tiện đi qua, làm cho các viên đá, sỏi văng lên gây nguy hiểm và mất an toàn cho người và phương tiện tham gia giao thông.
+3. Để cảnh báo những đoạn nền đường yếu, đoạn đường đang theo dõi lún mà việc vận hành xe ở tốc độ cao có thể gây nguy hiểm.
+Câu 188. Biển nào báo hiệu các phương tiện phải tuân thủ tốc độ tối đa cho phép trên từng làn đường?
+1. Biển 1.
+2. Biển 2.
+3. Cả hai biển.
+Câu 189. Khi gặp biển nào thì các phương tiện không được đi vào, trừ xe ô tô và xe mô tô?
+1. Biển 1.
+2. Biển 2.
+Câu 190. Biển này có ý nghĩa như thế nào?
+1. Chỉ hướng đi phải theo.
+2. Biển báo hiệu cho người lái xe biết số lượng làn đường trên mặt đường và hướng đi trên mỗi làn đường phải theo.
+3. Chỉ hướng đường phải theo.
+Câu 191. Biển nào (đặt trước ngã ba, ngã tư) cho phép xe được rẽ sang hướng khác?
+1. Biển 1.
+2. Biển 2.
+3. Không biển nào.
+Câu 192. Biển nào báo hiệu "Hướng đi thẳng phải theo"?
+1. Biển 1.
+2. Biển 2.
+Câu 193. Biển nào báo hiệu "Đường một chiều"?
+1. Biển 1.
+2. Biển 2.
+3. Cả hai biển.
+Câu 194. Trong các biển dưới đây biển nào là biển "Hết tốc độ tối đa cho phép"?
+1. Biển 1.
+2. Biển 2.
+3. Biển 3.
+4. Cả ba biển.
+Câu 195. Trong các biển dưới đây biển nào là biển "Hết tốc độ tối thiểu"?
+1. Biển 1.
+2. Biển 2.
+3. Biển 3.
+4. Cả ba biển.
+Câu 196. Biển nào dưới đây báo hiệu hết cấm vượt?
+1. Biển 1.
+2. Biển 2.
+3. Biển 3.
+4. Biển 2 và biển 3.
+Câu 197. Trong các biển dưới đây biển nào là biển "Hết mọi lệnh cấm"?
+1. Biển 1.
+2. Biển 2.
+3. Biển 3.
+4. Cả ba biển.
+Câu 198. Biển nào cho phép được quay đầu xe đi theo hướng ngược lại khi đặt biển trước ngã ba, ngã tư?
+1. Biển 1.
+2. Biển 2.
+3. Biển 3.
+4. Không biển nào.
+Câu 199. Biển nào không cho phép rẽ phải?
+1. Biển 1.
+2. Biển 2.
+3. Biển 3.
+4. Biển 1 và biển 3.
+Câu 200. Khi đến chỗ giao nhau, gặp biển nào thì người lái xe không được cho xe đi thẳng, phải rẽ sang hướng khác?
+1. Biển 1 và biển 2.
+2. Biển 1 và biển 3.
+3. Biển 2 và biển 3.
+4. Cả ba biển.
+Câu 201. Biển số 1 có ý nghĩa như thế nào?
+1. Biển chỉ dẫn hết cấm đỗ xe theo giờ trong khu vực.
+2. Biển chỉ dẫn hết hiệu lực khu vực đỗ xe trên các tuyến đường đối ngoại.
+3. Biển chỉ dẫn khu vực đỗ xe trên các tuyến đường đối ngoại.
+Câu 202. Biển nào chỉ dẫn cho người đi bộ sử dụng cầu vượt qua đường?
+1. Biển 1.
+2. Biển 2.
+3. Cả hai biển.
+4. Không biển nào.
+Câu 203. Biển nào chỉ dẫn cho người đi bộ sử dụng hầm chui qua đường?
+1. Biển 1.
+2. Biển 2.
+3. Cả hai biển.
+4. Không biển nào.
+Câu 204. Biển nào báo hiệu "Nơi đỗ xe dành cho người khuyết tật"?
+1. Biển 1.
+2. Biển 2.
+3. Biển 3.
+Câu 205. Gặp biển báo này, người tham gia giao thông phải xử lý như thế nào?
+1. Dừng xe tại khu vực có trạm Cảnh sát giao thông.
+2. Tiếp tục lưu thông với tốc độ bình thường.
+3. Phải giảm tốc độ đến mức an toàn và không được vượt khi đi qua khu vực này.
+Câu 206. Gặp biển báo dưới đây, người lái xe có bắt buộc phải chạy vòng theo đảo an toàn theo hướng mũi tên khi muốn chuyển hướng hay không?
+1. Bắt buộc.
+2. Không bắt buộc.
+Câu 207. Biển nào báo hiệu "Cầu vượt liên thông"?
+1. Biển 2 và biển 3.
+2. Biển 1 và biển 2.
+3. Biển 1 và biển 3.
+4. Cả ba biển.
+Câu 208. Biển số 1 có ý nghĩa như thế nào?
+1. Đi thẳng hoặc rẽ trái trên cầu vượt.
+2. Đi thẳng hoặc rẽ phải trên cầu vượt.
+3. Báo hiệu cầu vượt liên thông.
+Câu 209. Biển nào báo hiệu "Tuyến đường cầu vượt cắt qua"?
+1. Biển 1 và biển 2.
+2. Biển 1 và biển 3.
+3. Biển 2 và biển 3.
+Câu 210. Biển báo dưới đây có ý nghĩa như thế nào?
+1. Chỉ dẫn khoảng cách đến làn đường cứu nạn (làn thoát xe khẩn cấp).
+2. Báo hiệu đường cụt phía trước.
+3. Báo hiệu nút giao gần nhất phía trước.
+4. Báo hiệu trạm dừng nghỉ phía trước.
+Câu 211. Tại đoạn đường có biển "Làn đường dành riêng cho từng loại xe" dưới đây, các phương tiện có được phép chuyển sang làn khác để đi theo hành trình mong muốn khi đến gần nơi đường bộ giao nhau hay không?
+1. Được phép chuyển sang làn khác.
+2. Không được phép chuyển sang làn khác, chỉ được đi trong làn quy định theo biển.
+Câu 212. Biển nào chỉ dẫn người lái xe đi được cả hai hướng?
+1. Biển 1.
+2. Biển 2.
+Câu 213. Biển này có ý nghĩa như thế nào?
+1. Chỉ dẫn chướng ngại vật phía trướcđể cảnh báo phía trước có sự cản trở lưu thông bình thường (nằm bên trong phần xe chạy hay ngay sát phần đường xechạy) và chỉ dẫn hướng đi qua đó cần đặt biển.
+2. Chỉ dẫn hướng rẽ để nhắc người điềukhiển phương tiện chuẩn bị đổi hướngđi khi sắp vào đường cong nguy hiểm, có bán kính cong nhỏ.
+Câu 214. Vạch mũi tên chỉ hướng trên mặt đường nào dưới đây cho phép xe chỉ được đi thẳng và rẽ phải?
+1. Vạch 1.
+2. Vạch 2 và vạch 3.
+3. Vạch 3.
+4. Vạch 1 và vạch 2.
+Câu 215. Vạch kẻ đường nào dưới đây là vạch phân chia hai chiều xe chạy (vạch tim đường), xe không được lấn làn, không được đè lên vạch?
+1. Vạch 1.
+2. Vạch 2.
+3. Vạch 3.
+4. Cả ba vạch.
+Câu 216. Theo hướng mũi tên, xe nào chấp hành đúng quy tắc giao thông?
+1. Xe khách, xe tải, xe mô tô.
+2. Xe tải, xe mô tô.
+3. Chỉ xe con.
+Câu 217. Theo hướng mũi tên, thứ tự các xe đi như thế nào là đúng quy tắc giao thông?
+1. Xe tải, xe khách, xe con, xe mô tô.
+2. Xe tải, xe mô tô, xe khách, xe con.
+3. Xe khách, xe tải, xe con, xe mô tô.
+4. Xe mô tô, xe khách, xe tải, xe con.
+Câu 218. Theo hướng mũi tên, thứ tự các xe đi như thế nào là đúng quy tắc giao thông?
+1. Xe tải, xe con, xe mô tô.
+2. Xe con, xe tải, xe mô tô.
+3. Xe mô tô, xe con, xe tải.
+4. Xe con, xe mô tô, xe tải.
+Câu 219. Trường hợp này xe nào được quyền đi trước?
+1. Xe mô tô.
+2. Xe con.
+Câu 220. Xe nào được quyền đi trước trong trường hợp này?
+1. Xe mô tô.
+2. Xe cứu thương đi làm nhiệm vụ cấp cứu.
+Câu 221. Theo tín hiệu đèn, xe nào được phép đi?
+1. Xe con và xe khách.
+2. Xe mô tô.
+Câu 222. Theo tín hiệu đèn, xe nào đi là đúng quy tắc giao thông?
+1. Xe khách, xe mô tô.
+2. Xe con, xe tải.
+3. Xe tải, xe mô tô.
+Câu 223. Các xe đi theo hướng mũi tên, những xe nào vi phạm quy tắc giao thông?
+1. Xe khách, xe tải, xe mô tô.
+2. Xe tải, xe con, xe mô tô.
+3. Xe khách, xe con, xe mô tô.
+Câu 224. Theo hướng mũi tên, thứ tự các xe đi như thế nào là đúng quy tắc giao thông?
+1. Xe khách, xe tải, xe mô tô, xe con.
+2. Xe con, xe khách, xe tải, xe mô tô.
+3. Xe mô tô, xe tải, xe khách, xe con.
+4. Xe mô tô, xe tải, xe con, xe khách.
+Câu 225. Trong trường hợp này xe nào đỗ vi phạm quy tắc giao thông?
+1. Xe tải.
+2. Xe con và mô tô.
+3. Cả ba xe.
+4. Xe con và xe tải.
+Câu 226. Theo hướng mũi tên, những hướng nào xe gắn máy được phép đi?
+1. Cả ba hướng.
+2. Chỉ hướng 1 và 3.
+3. Chỉ hướng 1.
+Câu 227. Xe nào đỗ vi phạm quy tắc giao thông?
+1. Cả hai xe.
+2. Không xe nào vi phạm.
+3. Chỉ xe mô tô vi phạm.
+4. Chỉ xe tải vi phạm.
+Câu 228. Xe nào đỗ vi phạm quy tắc giao thông?
+1. Chỉ xe mô tô.
+2. Chỉ xe tải.
+3. Cả ba xe.
+4. Chỉ xe mô tô và xe tải.
+Câu 229. Xe nào được quyền đi trước trong trường hợp này?
+1. Xe con.
+2. Xe mô tô.
+Câu 230. Theo hướng mũi tên, thứ tự các xe đi như thế nào là đúng quy tắc giao thông?
+1. Xe con (A), xe mô tô, xe con (B), xe đạp.
+2. Xe con (B), xe đạp, xe mô tô, xe con (A).
+3. Xe con (A), xe con (B), xe mô tô + xe đạp.
+4. Xe mô tô + xe đạp, xe con (A), xe con (B).
+Câu 231. Xe nào được quyền đi trước trong trường hợp này?
+1. Xe mô tô.
+2. Xe con.
+Câu 232. Xe nào vi phạm quy tắc giao thông?
+1. Xe khách.
+2. Xe mô tô.
+3. Xe con.
+4. Xe con và xe mô tô.
+Câu 233. Các xe đi như thế nào là đúng quy tắc giao thông?
+1. Các xe ở phía tay phải và tay trái của người điều khiển được phép đi thẳng.
+2. Cho phép các xe ở mọi hướng được phép rẽ phải.
+3. Tất cả các xe phải dừng lại trước ngã tư, trừ những xe đã ở trong ngã tư được phép tiếp tục đi.
+Câu 234. Theo hướng mũi tên, xe nào được phép đi?
+1. Xe mô tô, xe con.
+2. Xe con, xe tải.
+3. Xe mô tô, xe tải.
+4. Cả ba xe.
+Câu 235. Trong hình dưới đây, xe nào chấp hành đúng quy tắc giao thông?
+1. Chỉ xe khách, xe mô tô.
+2. Tất cả các loại xe trên.
+3. Không xe nào chấp hành đúng quy tắc giao thông.
+Câu 236. Theo hướng mũi tên, những hướng nào xe mô tô được phép đi?
+1. Cả ba hướng.
+2. Hướng 1 và 2.
+3. Hướng 1 và 3.
+4. Hướng 2 và 3.
+Câu 237. Trong trường hợp này, thứ tự xe đi như thế nào là đúng quy tắc giao thông?
+1. Xe công an đi làm nhiệm vụ khẩn cấp, xe quân sự đi làm nhiệm vụ khẩn cấp, xe con + xe mô tô.
+2. Xe quân sự đi làm nhiệm vụ khẩn cấp, xe công an đi làm nhiệm vụ khẩn cấp, xe con + xe mô tô.
+3. Xe mô tô + xe con, xe quân sự đi làm nhiệm vụ khẩn cấp, xe công an đi làm nhiệm vụ khẩn cấp.
+Câu 238. Trong hình dưới, những xe nào vi phạm quy tắc giao thông?
+1. Xe con (E), xe mô tô (C).
+2. Xe tải (A), xe mô tô (D).
+3. Xe khách (B), xe mô tô (C).
+4. Xe khách (B), xe mô tô (D).
+Câu 239. Trong hình dưới, những xe nào vi phạm quy tắc giao thông?
+1. Xe con (B), xe mô tô (C).
+2. Xe con (A), xe mô tô (C).
+3. Xe con (E), xe mô tô (D).
+4. Tất cả các loại xe trên.
+Câu 240. Theo tín hiệu đèn, xe nào phải dừng lại là đúng quy tắc giao thông?
+1. Xe khách, xe mô tô.
+2. Xe tải, xe mô tô.
+3. Xe con, xe tải.
+Câu 241. Bạn có được phép vượt xe mô tô phía trước không?
+1. Cho phép.
+2. Không được vượt.
+Câu 242. Theo tín hiệu đèn của xe cơ giới, xe nào vi phạm quy tắc giao thông?
+1. Xe mô tô.
+2. Xe ô tô con.
+3. Không xe nào vi phạm.
+4. Cả hai xe.
+Câu 243. Các xe đi theo hướng mũi tên, xe nào vi phạm quy tắc giao thông?
+1. Xe con.
+2. Xe tải.
+3. Xe con, xe tải.
+Câu 244. Các xe đi theo hướng mũi tên, xe nào vi phạm quy tắc giao thông?
+1. Xe con, xe tải, xe khách.
+2. Xe tải, xe khách, xe mô tô.
+3. Xe khách, xe mô tô, xe con.
+4. Cả bốn xe.
+Câu 245. Các xe đi theo hướng mũi tên, xe nào chấp hành đúng quy tắc giao thông?
+1. Xe tải, xe mô tô.
+2. Xe khách, xe mô tô.
+3. Xe tải, xe con.
+4. Xe mô tô, xe con.
+Câu 246. Các xe đi theo thứ tự nào là đúng quy tắc giao thông đường bộ?
+1. Xe của bạn, xe mô tô, xe con.
+2. Xe con, xe của bạn, xe mô tô.
+3. Xe mô tô, xe con, xe của bạn.
+Câu 247. Các xe đi theo thứ tự nào là đúng quy tắc giao thông đường bộ?
+1. Xe của bạn, xe mô tô, xe con.
+2. Xe con, xe của bạn, xe mô tô.
+3. Xe mô tô, xe con, xe của bạn.
+Câu 248. Các xe đi theo thứ tự nào là đúng quy tắc giao thông đường bộ?
+1. Xe của bạn, xe mô tô, xe đạp.
+2. Xe mô tô, xe đạp, xe của bạn.
+3. Xe đạp, xe mô tô, xe của bạn.
+Câu 249. Xe nào dừng đúng theo quy tắc giao thông?
+1. Xe con.
+2. Xe mô tô.
+3. Cả 2 xe đều đúng.
+Câu 250. Trong tình huống dưới đây, xe đầu kéo kéo rơ moóc (xe container) đang rẽ phải, xe con màu xanh và xe máy phía sau xe container đi như thế nào để bảo đảm an toàn?
+1. Vượt về phía bên phải để đi tiếp.
+2. Giảm tốc độ chờ xe container rẽ xong rồi tiếp tục đi.
+3. Vượt về phía bên trái để đi tiếp.`;
+
+// BỘ ĐÁP ÁN CHUẨN BẠN CUNG CẤP (Đã được nạp đầy đủ 250 câu)
+const answerKey = {
+    1:2, 2:2, 3:1, 4:2, 5:2, 6:3, 7:1, 8:2, 9:1, 10:3, 11:3, 12:3, 13:2, 14:2, 15:3, 16:3, 17:2, 18:1, 19:1, 20:4,
+    21:3, 22:2, 23:3, 24:2, 25:3, 26:3, 27:2, 28:4, 29:4, 30:3, 31:1, 32:2, 33:1, 34:3, 35:2, 36:2, 37:2, 38:2, 39:2, 40:3,
+    41:2, 42:3, 43:1, 44:1, 45:3, 46:4, 47:2, 48:3, 49:4, 50:1, 51:1, 52:4, 53:4, 54:1, 55:1, 56:4, 57:3, 58:2, 59:3, 60:2,
+    61:4, 62:1, 63:1, 64:3, 65:2, 66:1, 67:4, 68:1, 69:3, 70:2, 71:1, 72:2, 73:1, 74:3, 75:1, 76:1, 77:3, 78:4, 79:1, 80:4,
+    81:3, 82:1, 83:1, 84:3, 85:2, 86:2, 87:1, 88:3, 89:1, 90:4, 91:2, 92:2, 93:1, 94:1, 95:2, 96:3, 97:3, 98:1, 99:2, 100:3,
+    101:1, 102:3, 103:1, 104:1, 105:1, 106:1, 107:1, 108:4, 109:1, 110:3,
+    111:1, 112:1, 113:3, 114:2, 115:3, 116:2, 117:1, 118:3, 119:2, 120:3, 121:4, 122:4, 123:3, 124:3, 125:4,
+    126:2, 127:1, 128:3, 129:1, 130:3, 131:2, 132:3, 133:1, 134:3, 135:1, 136:2, 137:3, 138:1, 139:2, 140:3, 141:2, 142:1, 143:1, 144:1, 145:2,
+    146:2, 147:2, 148:3, 149:1, 150:1, 151:2, 152:1, 153:1, 154:1, 155:2, 156:1, 157:3, 158:1, 159:4, 160:1, 161:3, 162:2, 163:3, 164:4, 165:2,
+    166:1, 167:3, 168:2, 169:1, 170:2, 171:1, 172:3, 173:2, 174:3, 175:2, 176:3, 177:1, 178:2, 179:1, 180:3, 181:2, 182:1, 183:3, 184:1, 185:2,
+    186:1, 187:3, 188:1, 189:2, 190:2, 191:3, 192:1, 193:2, 194:1, 195:2, 196:3, 197:2, 198:3, 199:3, 200:3, 201:1, 202:1, 203:2, 204:2, 205:3,
+    206:2, 207:3, 208:1, 209:1, 210:3, 211:1, 212:2, 213:1, 214:3, 215:2,
+    216:2, 217:2, 218:1, 219:2, 220:2, 221:1, 222:2, 223:1, 224:2, 225:3, 226:1, 227:4, 228:3, 229:1, 230:4, 231:1, 232:3, 233:1, 234:1, 235:2,
+    236:3, 237:2, 238:1, 239:3, 240:3, 241:2, 242:4, 243:3, 244:4, 245:2, 246:2, 247:3, 248:3, 249:1, 250:1
+};
+
+// CÂU ĐIỂM LIỆT
+const criticalIds = [14, 15, 16, 17, 18, 19, 20, 21, 23, 39, 40, 43, 49, 50, 52, 54, 56, 57, 58];
+const questions = [];
+
+// TỰ ĐỘNG PHÂN TÍCH RAW DATA VÀ GẮN ĐÁP ÁN CHUẨN
+if(rawData.trim() !== "..." && rawData.trim() !== "") {
+    const qRegex = /Câu\s+(\d+)\.(.*?)(?=(Câu\s+\d+\.|$))/gs;
+    let match;
+    while ((match = qRegex.exec(rawData)) !== null) {
+        let id = parseInt(match[1]);
+        let block = match[2].trim();
+        let lines = block.split('\n').map(l => l.trim()).filter(l => l !== "");
+        let qText = lines[0];
+        let options = [];
+        for (let i = 1; i < lines.length; i++) {
+            if (/^\d+\./.test(lines[i])) {
+                options.push(lines[i].replace(/^\d+\.\s*/, ''));
+            } else if (options.length > 0) {
+                options[options.length - 1] += " " + lines[i];
+            }
+        }
+        
+        // Lấy đáp án chuẩn (trừ đi 1 do mảng options bắt đầu từ 0)
+        let correctOptionIndex = (answerKey[id] || 1) - 1; 
+
+        questions.push({ id: id, q: qText, a: options, c: correctOptionIndex });
+    }
+} else {
+    // Dữ liệu mẫu nếu bạn chưa paste rawData
+    questions.push({ id: 1, q: "Vui lòng dán dữ liệu 250 câu hỏi vào biến rawData trong code.", a: ["Đã hiểu"], c: 0 });
+}
+
+let currentIdx = 0;
+
+function renderQuestion() {
+    if (currentIdx >= questions.length && questions.length > 1) {
+        alert("🎉 Chúc mừng! Bạn đã hoàn thành toàn bộ câu hỏi.");
+        currentIdx = 0;
+    }
+
+    const item = questions[currentIdx];
+    
+    // Cập nhật tiến trình
+    document.getElementById('progress').innerText = `Câu ${currentIdx + 1} / ${questions.length}`;
+    
+    // Hiện cảnh báo nếu rơi vào 1 trong các câu điểm liệt
+    const isCritical = criticalIds.includes(item.id);
+    document.getElementById('critical-badge').style.display = isCritical ? 'block' : 'none';
+    
+    // Nạp câu hỏi
+    document.getElementById('question').innerText = `Câu ${item.id}: ${item.q}`;
+    document.getElementById('next-btn').style.display = 'none'; // Ẩn nút "Tiếp theo"
+    
+    // Tự động load ảnh nếu có (yêu cầu tạo thư mục "images" và đặt tên ảnh là số câu, VD: 126.jpg)
+    const imgContainer = document.getElementById('image-container');
+    if (item.id >= 126) {
+        imgContainer.innerHTML = `<img src="images/${item.id}.jpg" onerror="this.style.display='none'">`;
+    } else {
+        imgContainer.innerHTML = '';
+    }
+
+    const optionsDiv = document.getElementById('options');
+    optionsDiv.innerHTML = ''; // Làm sạch đáp án cũ
+    
+    // Render các đáp án
+    item.a.forEach((optText, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'btn-opt';
+        btn.innerText = `${i + 1}. ${optText}`;
+        btn.onclick = () => handleSelect(i, item.c, item.id);
+        optionsDiv.appendChild(btn);
+    });
+}
+
+function handleSelect(selectedIdx, correctIdx, qId) {
+    const btns = document.querySelectorAll('.btn-opt');
+    const isCorrect = (selectedIdx === correctIdx);
+    
+    // Khóa tất cả các nút ngay lập tức và kiểm tra màu Xanh / Đỏ
+    btns.forEach((btn, i) => {
+        btn.disabled = true; // KHÔNG CHO CHỌN LẠI
+        
+        if (i === correctIdx) {
+            btn.classList.add('correct'); // Màu xanh cho đáp án đúng
+        }
+        
+        if (i === selectedIdx && !isCorrect) {
+            btn.classList.add('wrong'); // Màu đỏ nếu người dùng chọn sai
+        }
+    });
+    
+    // Kiểm tra luật câu điểm liệt
+    if (criticalIds.includes(qId) && !isCorrect) {
+        setTimeout(() => {
+            alert("⚠️ BẠN ĐÃ TRẢ LỜI SAI CÂU ĐIỂM LIỆT!\nHệ thống sẽ tự động bắt đầu lại từ Câu 1.");
+            currentIdx = 0; // Quay về câu 1
+            renderQuestion();
+        }, 1200); // Chờ 1.2s để bạn kịp nhìn thấy màu đỏ rồi reset
+    } else {
+        document.getElementById('next-btn').style.display = 'block'; // Trả lời an toàn -> hiện nút đi tiếp
+    }
+}
+
+function nextQuestion() {
+    currentIdx++;
+    renderQuestion();
+}
+
+// Khởi chạy ứng dụng
+renderQuestion();
+</script>
+</body>
+</html>
